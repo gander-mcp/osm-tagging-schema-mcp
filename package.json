@@ -77,12 +77,12 @@
 		"@openstreetmap/id-tagging-schema": "~7.3.0"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "~2.6.6",
-		"@types/node": "~26.6.6",
+		"@biomejs/biome": "~2.6.9",
+		"@types/node": "~26.6.11",
 		"c8": "~12.0.0",
 		"fast-check": "~4.11.0",
 		"git-cliff": "~2.14.2",
-		"lefthook": "~2.2.2",
+		"lefthook": "~2.2.4",
 		"tsx": "~4.23.15",
 		"typescript": "~7.0.2",
 		"zod": "~4.6.7"
