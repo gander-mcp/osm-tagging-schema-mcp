@@ -19,7 +19,7 @@ Instead, please report security issues using one of these methods:
 
 1. Navigate to the repository's Security tab
 2. Click "Report a vulnerability"
-3. URL: https://github.com/gander-tools/osm-tagging-schema-mcp/security/advisories/new
+3. URL: https://github.com/gander-mcp/osm-tagging-schema-mcp/security/advisories/new
 
 ### What to Include
 
@@ -105,7 +105,7 @@ This project implements comprehensive security measures:
 ## Questions?
 
 For security questions (non-vulnerability):
-- GitHub Discussions: https://github.com/gander-tools/osm-tagging-schema-mcp/discussions
+- GitHub Discussions: https://github.com/gander-mcp/osm-tagging-schema-mcp/discussions
 
 For vulnerability reports:
-- GitHub Security Advisories: https://github.com/gander-tools/osm-tagging-schema-mcp/security/advisories/new
+- GitHub Security Advisories: https://github.com/gander-mcp/osm-tagging-schema-mcp/security/advisories/new

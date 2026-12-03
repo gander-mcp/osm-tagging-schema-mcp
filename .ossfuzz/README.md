@@ -121,5 +121,5 @@ The current implementation with fast-check property-based testing is **recognize
 ## Contact
 
 For questions about fuzzing or security issues, please contact:
-- GitHub Issues: https://github.com/gander-tools/osm-tagging-schema-mcp/issues
+- GitHub Issues: https://github.com/gander-mcp/osm-tagging-schema-mcp/issues
 - Security: See SECURITY.md for responsible disclosure process

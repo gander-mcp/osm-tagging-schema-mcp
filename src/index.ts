@@ -24,7 +24,7 @@ export function createServer(): McpServer {
 		{
 			name: "osm-tagging-schema",
 			version: pkg.version,
-			websiteUrl: "https://github.com/gander-tools/osm-tagging-schema-mcp",
+			websiteUrl: "https://github.com/gander-mcp/osm-tagging-schema-mcp",
 			title: "OpenStreetMap Tagging Schema",
 		},
 		{

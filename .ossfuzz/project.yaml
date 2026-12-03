@@ -2,7 +2,7 @@
 # This file is prepared for potential future OSS-Fuzz submission
 # See: https://google.github.io/oss-fuzz/getting-started/new-project-guide/
 
-homepage: "https://github.com/gander-tools/osm-tagging-schema-mcp"
+homepage: "https://github.com/gander-mcp/osm-tagging-schema-mcp"
 language: javascript
 primary_contact: "security@example.com" # Update with actual security contact
 auto_ccs:
@@ -21,7 +21,7 @@ fuzzing_engines:
 vendor_ccs: []
 
 # Main language
-main_repo: "https://github.com/gander-tools/osm-tagging-schema-mcp.git"
+main_repo: "https://github.com/gander-mcp/osm-tagging-schema-mcp.git"
 
 # File issue tracker
 file_github_issue: true
