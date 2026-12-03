@@ -86,7 +86,7 @@ Add the server to Claude Code (stdio):
 claude mcp add --transport stdio osm-tagging-schema -- npx -y @gander-tools/osm-tagging-schema-mcp
 
 # Docker
-claude mcp add --transport stdio osm-tagging-schema -- docker run -i --rm ghcr.io/gander-tools/osm-tagging-schema-mcp:latest
+claude mcp add --transport stdio osm-tagging-schema -- docker run -i --rm ghcr.io/gander-mcp/osm-tagging-schema-mcp:latest
 ```
 
 ## HTTP transport
@@ -102,7 +102,7 @@ stdio is the default. Set `TRANSPORT=http` to serve over HTTP (streamable, port 
 | `LOG_LEVEL`    | `INFO`                                             | `SILENT`, `ERROR`, `WARN`, `INFO`, `DEBUG` |
 
 ```bash
-docker run --rm -p 3000:3000 -e TRANSPORT=http ghcr.io/gander-tools/osm-tagging-schema-mcp:latest
+docker run --rm -p 3000:3000 -e TRANSPORT=http ghcr.io/gander-mcp/osm-tagging-schema-mcp:latest
 ```
 
 Endpoints: `GET /health` (liveness), `GET /ready` (schema loaded), `GET /version`.
