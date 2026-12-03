@@ -2,7 +2,7 @@
 # This is prepared for potential future OSS-Fuzz submission
 # Currently using property-based testing with fast-check
 
-FROM gcr.io/oss-fuzz-base/base-builder-javascript@sha256:7d89a078ed0279725efe16b8b61bb46511b5778985dad3211c7c9c57c462be39
+FROM gcr.io/oss-fuzz-base/base-builder-javascript@sha256:cf2e5e748e28ca3cfaa1e21f474abcbed5d2b7ebd9301ed94fb2449a9599dede
 
 # Install Node.js (latest LTS)
 RUN apt-get update && \
