@@ -2,7 +2,7 @@ schema: spec-driven
 
 # Project context
 context: |
-  Project: @gander-tools/osm-tagging-schema-mcp - MCP server exposing the OpenStreetMap
+  Project: @gander-mcp/osm-tagging-schema-mcp - MCP server exposing the OpenStreetMap
   tagging schema (@openstreetmap/id-tagging-schema) to AI assistants. Production-ready.
   Tech stack: TypeScript 5, Node.js 24/26, @modelcontextprotocol/sdk, Zod, BiomeJS,
   Node native test runner, fast-check (fuzzing). Transports: stdio (default), HTTP streamable.

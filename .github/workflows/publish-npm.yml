@@ -166,8 +166,8 @@ jobs:
             Version `${{ steps.version.outputs.version }}` has been successfully published:
 
             ### 📦 NPM Package
-            - Package: [@gander-tools/osm-tagging-schema-mcp](https://www.npmjs.com/package/@gander-tools/osm-tagging-schema-mcp)
-            - Install: `npx @gander-tools/osm-tagging-schema-mcp@${{ steps.version.outputs.version }}`
+            - Package: [@gander-mcp/osm-tagging-schema-mcp](https://www.npmjs.com/package/@gander-mcp/osm-tagging-schema-mcp)
+            - Install: `npx @gander-mcp/osm-tagging-schema-mcp@${{ steps.version.outputs.version }}`
 
             ### 🐳 Docker Image
             Docker images built from this release use the same `dist/` artifact as the NPM package:
@@ -196,7 +196,7 @@ jobs:
 
             **Verify npm provenance:**
             ```bash
-            npm audit signatures @gander-tools/osm-tagging-schema-mcp
+            npm audit signatures @gander-mcp/osm-tagging-schema-mcp
             ```
 
             **Verify SLSA attestations:**
@@ -243,5 +243,5 @@ jobs:
       - name: Log release info
         run: |
           echo "✅ Successfully published version ${{ steps.version.outputs.version }}"
-          echo "📦 Package: @gander-tools/osm-tagging-schema-mcp@${{ steps.version.outputs.version }}"
+          echo "📦 Package: @gander-mcp/osm-tagging-schema-mcp@${{ steps.version.outputs.version }}"
           echo "🏷️  Tag: ${{ steps.version.outputs.tag }}"

@@ -83,7 +83,7 @@ This project implements comprehensive security measures:
 ### For Users
 
 1. **Verify provenance** before installing from npm
-2. **Pin versions** in production: `@gander-tools/osm-tagging-schema-mcp@3.7.0`
+2. **Pin versions** in production: `@gander-mcp/osm-tagging-schema-mcp@x.y.z`
 3. **Run `npm audit`** regularly
 4. **Review SBOM** for unexpected dependencies
 5. **Verify Docker signatures** before deployment
