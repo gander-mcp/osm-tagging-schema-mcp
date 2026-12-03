@@ -109,7 +109,7 @@ jobs:
 
           ### Next steps after merging
 
-          1. Run **Publish NPM** workflow with version \`${VERSION}\`
+          1. Run **Publish NPM** workflow with version \`${VERSION}\`, then approve the staged package on npm
           2. Run **Docker Build and Publish** workflow with \`build_type=release\` and version \`${VERSION}\`
           EOF
 
