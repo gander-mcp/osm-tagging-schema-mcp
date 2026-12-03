@@ -59,12 +59,12 @@
 	"license": "GPL-3.0",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/gander-tools/osm-tagging-schema-mcp.git"
+		"url": "git+https://github.com/gander-mcp/osm-tagging-schema-mcp.git"
 	},
 	"bugs": {
-		"url": "https://github.com/gander-tools/osm-tagging-schema-mcp/issues"
+		"url": "https://github.com/gander-mcp/osm-tagging-schema-mcp/issues"
 	},
-	"homepage": "https://github.com/gander-tools/osm-tagging-schema-mcp#readme",
+	"homepage": "https://github.com/gander-mcp/osm-tagging-schema-mcp#readme",
 	"files": [
 		"dist/**/*",
 		"LICENSE",

@@ -171,7 +171,7 @@ jobs:
 
             ### 🐳 Docker Image
             Docker images built from this release use the same `dist/` artifact as the NPM package:
-            - Pull: `docker pull ghcr.io/gander-tools/osm-tagging-schema-mcp:${{ steps.version.outputs.version }}`
+            - Pull: `docker pull ghcr.io/gander-mcp/osm-tagging-schema-mcp:${{ steps.version.outputs.version }}`
             - Build artifact: `dist.tar.gz` (attached to this release)
 
             ### 🔐 Provenance & Security
@@ -201,7 +201,7 @@ jobs:
 
             **Verify SLSA attestations:**
             ```bash
-            gh attestation verify oci://ghcr.io/gander-tools/osm-tagging-schema-mcp:${{ steps.version.outputs.version }} --owner gander-tools
+            gh attestation verify oci://ghcr.io/gander-mcp/osm-tagging-schema-mcp:${{ steps.version.outputs.version }} --owner gander-mcp
             ```
 
             ### 📋 Release Process
@@ -214,7 +214,7 @@ jobs:
 
             ### 📝 Changelog
 
-            See [CHANGELOG.md](https://github.com/gander-tools/osm-tagging-schema-mcp/blob/${{ steps.version.outputs.tag }}/CHANGELOG.md) for detailed changes in this release.
+            See [CHANGELOG.md](https://github.com/gander-mcp/osm-tagging-schema-mcp/blob/${{ steps.version.outputs.tag }}/CHANGELOG.md) for detailed changes in this release.
 
       - name: Publish to NPM with provenance (Trusted Publishers)
         run: npm publish --provenance --access public

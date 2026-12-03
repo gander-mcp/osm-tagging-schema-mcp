@@ -1,14 +1,14 @@
 # OpenStreetMap Tagging Schema MCP Server
 
 <!-- CI/CD Status -->
-[![Test](https://img.shields.io/github/actions/workflow/status/gander-tools/osm-tagging-schema-mcp/test.yml?branch=master&label=tests&logo=github-actions)](https://github.com/gander-tools/osm-tagging-schema-mcp/actions/workflows/test.yml)
-[![Fuzzing](https://img.shields.io/github/actions/workflow/status/gander-tools/osm-tagging-schema-mcp/fuzz.yml?branch=master&label=fuzzing&logo=github-actions)](https://github.com/gander-tools/osm-tagging-schema-mcp/actions/workflows/fuzz.yml)
-[![Release](https://img.shields.io/github/actions/workflow/status/gander-tools/osm-tagging-schema-mcp/publish-npm.yml?branch=master&label=release&logo=github-actions)](https://github.com/gander-tools/osm-tagging-schema-mcp/actions/workflows/publish-npm.yml)
-[![Docker](https://img.shields.io/github/actions/workflow/status/gander-tools/osm-tagging-schema-mcp/publish-docker.yml?branch=master&label=docker&logo=docker)](https://github.com/gander-tools/osm-tagging-schema-mcp/actions/workflows/publish-docker.yml)
+[![Test](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/test.yml?branch=master&label=tests&logo=github-actions)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/test.yml)
+[![Fuzzing](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/fuzz.yml?branch=master&label=fuzzing&logo=github-actions)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/fuzz.yml)
+[![Release](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/publish-npm.yml?branch=master&label=release&logo=github-actions)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/publish-npm.yml)
+[![Docker](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/publish-docker.yml?branch=master&label=docker&logo=docker)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/publish-docker.yml)
 
 <!-- Package Information -->
 [![npm downloads](https://img.shields.io/npm/dm/@gander-tools/osm-tagging-schema-mcp?logo=npm)](https://www.npmjs.com/package/@gander-tools/osm-tagging-schema-mcp)
-[![GitHub Release](https://img.shields.io/github/v/release/gander-tools/osm-tagging-schema-mcp?logo=github)](https://github.com/gander-tools/osm-tagging-schema-mcp/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/gander-mcp/osm-tagging-schema-mcp?logo=github)](https://github.com/gander-mcp/osm-tagging-schema-mcp/releases)
 
 <!-- Dependencies -->
 [![TypeScript](https://img.shields.io/npm/dependency-version/@gander-tools/osm-tagging-schema-mcp/dev/typescript?logo=typescript&color=3178C6)](https://www.typescriptlang.org/)
@@ -21,10 +21,10 @@
 [![SLSA 3](https://img.shields.io/badge/SLSA-Level%203-green?logo=github)](https://slsa.dev/spec/v1.0/levels)
 
 <!-- Project Information -->
-[![License: GPL-3.0](https://img.shields.io/github/license/gander-tools/osm-tagging-schema-mcp?logo=gnu)](https://www.gnu.org/licenses/gpl-3.0)
-[![Last Commit](https://img.shields.io/github/last-commit/gander-tools/osm-tagging-schema-mcp/master?logo=github)](https://github.com/gander-tools/osm-tagging-schema-mcp/commits/master)
-[![GitHub Issues](https://img.shields.io/github/issues/gander-tools/osm-tagging-schema-mcp?logo=github)](https://github.com/gander-tools/osm-tagging-schema-mcp/issues)
-[![GitHub PRs](https://img.shields.io/github/issues-pr/gander-tools/osm-tagging-schema-mcp?logo=github)](https://github.com/gander-tools/osm-tagging-schema-mcp/pulls)
+[![License: GPL-3.0](https://img.shields.io/github/license/gander-mcp/osm-tagging-schema-mcp?logo=gnu)](https://www.gnu.org/licenses/gpl-3.0)
+[![Last Commit](https://img.shields.io/github/last-commit/gander-mcp/osm-tagging-schema-mcp/master?logo=github)](https://github.com/gander-mcp/osm-tagging-schema-mcp/commits/master)
+[![GitHub Issues](https://img.shields.io/github/issues/gander-mcp/osm-tagging-schema-mcp?logo=github)](https://github.com/gander-mcp/osm-tagging-schema-mcp/issues)
+[![GitHub PRs](https://img.shields.io/github/issues-pr/gander-mcp/osm-tagging-schema-mcp?logo=github)](https://github.com/gander-mcp/osm-tagging-schema-mcp/pulls)
 
 ## What is this?
 
@@ -37,7 +37,7 @@ This project is a **Proof of Concept**. It gives real value in some areas and ha
 - It works with the latest tagging schema, `@openstreetmap/id-tagging-schema` **v7**.
 - A better replacement tool is being worked on. It will arrive later than originally planned, and no date is promised.
 
-Bug reports and ideas: open an [issue](https://github.com/gander-tools/osm-tagging-schema-mcp/issues) or start a [discussion](https://github.com/gander-tools/osm-tagging-schema-mcp/discussions).
+Bug reports and ideas: open an [issue](https://github.com/gander-mcp/osm-tagging-schema-mcp/issues) or start a [discussion](https://github.com/gander-mcp/osm-tagging-schema-mcp/discussions).
 
 ## How it works
 
@@ -86,7 +86,7 @@ Add the server to Claude Code (stdio):
 claude mcp add --transport stdio osm-tagging-schema -- npx -y @gander-tools/osm-tagging-schema-mcp
 
 # Docker
-claude mcp add --transport stdio osm-tagging-schema -- docker run -i --rm ghcr.io/gander-tools/osm-tagging-schema-mcp:latest
+claude mcp add --transport stdio osm-tagging-schema -- docker run -i --rm ghcr.io/gander-mcp/osm-tagging-schema-mcp:latest
 ```
 
 ## HTTP transport
@@ -102,7 +102,7 @@ stdio is the default. Set `TRANSPORT=http` to serve over HTTP (streamable, port 
 | `LOG_LEVEL`    | `INFO`                                             | `SILENT`, `ERROR`, `WARN`, `INFO`, `DEBUG` |
 
 ```bash
-docker run --rm -p 3000:3000 -e TRANSPORT=http ghcr.io/gander-tools/osm-tagging-schema-mcp:latest
+docker run --rm -p 3000:3000 -e TRANSPORT=http ghcr.io/gander-mcp/osm-tagging-schema-mcp:latest
 ```
 
 Endpoints: `GET /health` (liveness), `GET /ready` (schema loaded), `GET /version`.

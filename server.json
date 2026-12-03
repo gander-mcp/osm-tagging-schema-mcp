@@ -3,7 +3,7 @@
 	"name": "io.github.gander-tools/osm-tagging-schema-mcp",
 	"description": "MCP server for querying and validating OpenStreetMap tags",
 	"repository": {
-		"url": "https://github.com/gander-tools/osm-tagging-schema-mcp",
+		"url": "https://github.com/gander-mcp/osm-tagging-schema-mcp",
 		"source": "github"
 	},
 	"version": "3.0.1",
