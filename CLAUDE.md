@@ -67,7 +67,7 @@ The MCP server exposes OpenStreetMap's tagging schema as a set of queryable tool
   - **Development**: Node.js 24 or 26 (see `.nvmrc` for preferred)
   - **npm**: 10+ or 11+ (npm 11.6.4+ required for publishing workflow only)
 - **Language**: TypeScript 5.x
-- **Package**: @gander-tools/osm-tagging-schema-mcp
+- **Package**: @gander-mcp/osm-tagging-schema-mcp
 - **MCP SDK**: @modelcontextprotocol/sdk ~1.x
 - **Schema Library**: @openstreetmap/id-tagging-schema ~6.x
 - **Testing**: Node.js native test runner with TDD methodology

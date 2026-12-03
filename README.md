@@ -7,17 +7,17 @@
 [![Docker](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/publish-docker.yml?branch=master&label=docker&logo=docker)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/publish-docker.yml)
 
 <!-- Package Information -->
-[![npm downloads](https://img.shields.io/npm/dm/@gander-tools/osm-tagging-schema-mcp?logo=npm)](https://www.npmjs.com/package/@gander-tools/osm-tagging-schema-mcp)
+[![npm downloads](https://img.shields.io/npm/dm/@gander-mcp/osm-tagging-schema-mcp?logo=npm)](https://www.npmjs.com/package/@gander-mcp/osm-tagging-schema-mcp)
 [![GitHub Release](https://img.shields.io/github/v/release/gander-mcp/osm-tagging-schema-mcp?logo=github)](https://github.com/gander-mcp/osm-tagging-schema-mcp/releases)
 
 <!-- Dependencies -->
-[![TypeScript](https://img.shields.io/npm/dependency-version/@gander-tools/osm-tagging-schema-mcp/dev/typescript?logo=typescript&color=3178C6)](https://www.typescriptlang.org/)
-[![MCP SDK](https://img.shields.io/npm/dependency-version/@gander-tools/osm-tagging-schema-mcp/@modelcontextprotocol/sdk?label=MCP%20SDK&color=orange)](https://modelcontextprotocol.io)
-[![OSM Schema](https://img.shields.io/npm/dependency-version/@gander-tools/osm-tagging-schema-mcp/@openstreetmap/id-tagging-schema?label=OSM%20Schema&color=blue)](https://github.com/openstreetmap/id-tagging-schema)
+[![TypeScript](https://img.shields.io/npm/dependency-version/@gander-mcp/osm-tagging-schema-mcp/dev/typescript?logo=typescript&color=3178C6)](https://www.typescriptlang.org/)
+[![MCP SDK](https://img.shields.io/npm/dependency-version/@gander-mcp/osm-tagging-schema-mcp/@modelcontextprotocol/sdk?label=MCP%20SDK&color=orange)](https://modelcontextprotocol.io)
+[![OSM Schema](https://img.shields.io/npm/dependency-version/@gander-mcp/osm-tagging-schema-mcp/@openstreetmap/id-tagging-schema?label=OSM%20Schema&color=blue)](https://github.com/openstreetmap/id-tagging-schema)
 
 <!-- Code Quality & Security -->
 [![Code Quality](https://img.shields.io/badge/code%20quality-BiomeJS-60a5fa?logo=biome)](https://biomejs.dev/)
-[![NPM Provenance](https://img.shields.io/badge/provenance-npm-CB3837?logo=npm)](https://www.npmjs.com/package/@gander-tools/osm-tagging-schema-mcp)
+[![NPM Provenance](https://img.shields.io/badge/provenance-npm-CB3837?logo=npm)](https://www.npmjs.com/package/@gander-mcp/osm-tagging-schema-mcp)
 [![SLSA 3](https://img.shields.io/badge/SLSA-Level%203-green?logo=github)](https://slsa.dev/spec/v1.0/levels)
 
 <!-- Project Information -->
@@ -83,7 +83,7 @@ Add the server to Claude Code (stdio):
 
 ```bash
 # npx
-claude mcp add --transport stdio osm-tagging-schema -- npx -y @gander-tools/osm-tagging-schema-mcp
+claude mcp add --transport stdio osm-tagging-schema -- npx -y @gander-mcp/osm-tagging-schema-mcp
 
 # Docker
 claude mcp add --transport stdio osm-tagging-schema -- docker run -i --rm ghcr.io/gander-mcp/osm-tagging-schema-mcp:latest

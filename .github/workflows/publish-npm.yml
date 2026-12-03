@@ -133,15 +133,15 @@ jobs:
           subject-path: ${{ env.TARBALL }}
           sbom-path: sbom.json
 
-      - name: Verify npm >= 11.12.1 for Trusted Publishers
+      - name: Verify npm >= 11.15.0 for staged publishing
         run: |
           CURRENT_NPM=$(npm --version)
           echo "Current npm version: $CURRENT_NPM"
-          if [ "$(printf '%s\n' "11.12.1" "$CURRENT_NPM" | sort -V | head -n1)" = "11.12.1" ]; then
-            echo "✓ npm version $CURRENT_NPM is sufficient (>= 11.12.1)"
+          if [ "$(printf '%s\n' "11.15.0" "$CURRENT_NPM" | sort -V | head -n1)" = "11.15.0" ]; then
+            echo "✓ npm version $CURRENT_NPM is sufficient (>= 11.15.0)"
           else
             echo "❌ Error: npm version $CURRENT_NPM is too old"
-            echo "npm >= 11.12.1 is required for Trusted Publishers"
+            echo "npm >= 11.15.0 is required for staged publishing"
             echo "Update Node.js version in workflow or manually install newer npm"
             exit 1
           fi
@@ -161,13 +161,13 @@ jobs:
           prerelease: false
           token: ${{ secrets.GITHUB_TOKEN }}
           body: |
-            ## 🚀 Automatically Published Release
+            ## 🚀 Release
 
-            Version `${{ steps.version.outputs.version }}` has been successfully published:
+            Version `${{ steps.version.outputs.version }}` has been staged on npm and becomes installable once a maintainer approves it:
 
             ### 📦 NPM Package
-            - Package: [@gander-tools/osm-tagging-schema-mcp](https://www.npmjs.com/package/@gander-tools/osm-tagging-schema-mcp)
-            - Install: `npx @gander-tools/osm-tagging-schema-mcp@${{ steps.version.outputs.version }}`
+            - Package: [@gander-mcp/osm-tagging-schema-mcp](https://www.npmjs.com/package/@gander-mcp/osm-tagging-schema-mcp)
+            - Install: `npx @gander-mcp/osm-tagging-schema-mcp@${{ steps.version.outputs.version }}`
 
             ### 🐳 Docker Image
             Docker images built from this release use the same `dist/` artifact as the NPM package:
@@ -175,7 +175,7 @@ jobs:
             - Build artifact: `dist.tar.gz` (attached to this release)
 
             ### 🔐 Provenance & Security
-            This package was published with comprehensive supply chain security:
+            This package is released with comprehensive supply chain security:
 
             #### NPM Provenance
             - [npm provenance](https://docs.npmjs.com/generating-provenance-statements) enabled
@@ -196,7 +196,7 @@ jobs:
 
             **Verify npm provenance:**
             ```bash
-            npm audit signatures @gander-tools/osm-tagging-schema-mcp
+            npm audit signatures @gander-mcp/osm-tagging-schema-mcp
             ```
 
             **Verify SLSA attestations:**
@@ -208,7 +208,7 @@ jobs:
 
             **Release steps:**
             1. ✅ Build and test validation
-            2. ✅ NPM package published with provenance
+            2. ✅ NPM package staged with provenance (a maintainer approves it with 2FA)
             3. ✅ Git tag created by Publish NPM workflow
             4. ✅ GitHub release published with artifacts
 
@@ -216,10 +216,10 @@ jobs:
 
             See [CHANGELOG.md](https://github.com/gander-mcp/osm-tagging-schema-mcp/blob/${{ steps.version.outputs.tag }}/CHANGELOG.md) for detailed changes in this release.
 
-      - name: Publish to NPM with provenance (Trusted Publishers)
-        run: npm publish --provenance --access public
+      - name: Stage on NPM with provenance (Trusted Publishers)
+        run: npm stage publish --provenance --access public
         # Note: No NODE_AUTH_TOKEN needed - npm uses OIDC authentication automatically
-        # Requires: id-token: write permission and npm >= 11.12.1
+        # Requires: id-token: write permission and npm >= 11.15.0
 
       - name: Upload dist/ artifact for Docker build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -242,6 +242,6 @@ jobs:
 
       - name: Log release info
         run: |
-          echo "✅ Successfully published version ${{ steps.version.outputs.version }}"
-          echo "📦 Package: @gander-tools/osm-tagging-schema-mcp@${{ steps.version.outputs.version }}"
+          echo "✅ Staged version ${{ steps.version.outputs.version }} - approve it with: npm stage list, npm stage approve <stage-id>"
+          echo "📦 Package: @gander-mcp/osm-tagging-schema-mcp@${{ steps.version.outputs.version }}"
           echo "🏷️  Tag: ${{ steps.version.outputs.tag }}"
