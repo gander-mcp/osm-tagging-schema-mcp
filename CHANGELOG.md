@@ -4,6 +4,93 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [3.12.0](https://github.com/gander-mcp/osm-tagging-schema-mcp/compare/v3.11.0...v3.12.0) (2026-12-03)
+
+### Bug Fixes
+
+* **deps:** update dependency @modelcontextprotocol/sdk to ~1.32.0
+* **deps:** update dependency @modelcontextprotocol/sdk to ~1.32.1 (#865)
+* **deps:** update dependency @openstreetmap/id-tagging-schema to ~7.3.0
+* **deps:** update body-parser and fast-uri to fix npm audit
+* **deps:** update hono, @hono/node-server and cross-spawn to fix audit advisories
+
+
+### CI/CD
+
+* add auto-assign workflow
+* pin auto-assign action to commit SHA
+* manual runs and scheduled slow/informational workflows (#873)
+* pin runners to ubuntu-24.04
+* add actionlint config for ubuntu-26.04 runner label
+* **renovate:** extend the default preset instead of the automerge modifier
+* **release:** stage npm package instead of publishing directly
+
+
+### Miscellaneous Tasks
+
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to bd8eff0
+* **deps:** update dependency lefthook to ~2.1.17 (#864)
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to 2a93ae3
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to f499338
+* **deps:** update step-security/harden-runner action to v2.22.0
+* **deps:** update actions/upload-artifact action to v7.0.2 (#869)
+* **deps:** update step-security/harden-runner action to v2.22.1
+* **deps:** update dependency lefthook to ~2.2.0 (#871)
+* **deps:** update actions/setup-node action to v7.1.0 (#875)
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to c3f8188 (#874)
+* **deps:** update dependency lefthook to ~2.2.1
+* **deps:** update node.js to 143494b
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to fff2fe5
+* **deps:** update dependency @types/node to ~26.6.5
+* **deps:** update ossf/scorecard-action action to v2.5.0
+* **deps:** update dependency zod to ~4.6.6
+* **deps:** update dependency ubuntu to v26
+* **deps:** update dependency zod to ~4.6.7
+* **deps:** update dependency lefthook to ~2.2.2
+* **deps:** update node.js to 6f08a52
+* **deps:** update dependency @biomejs/biome to ~2.6.2
+* Migrate Biome. Fix documents and code formatting
+* **deps:** update step-security/harden-runner action to v2.22.2
+* **deps:** bump @biomejs/biome to ~2.6.2 and migrate config
+* **deps:** update dependency sigstore/cosign to v3.1.4
+* **deps:** update dependency sigstore/cosign to v3.1.4 (#889)
+* **deps:** update node.js to 40cd011
+* **deps:** update dependency @biomejs/biome to ~2.6.3
+* **deps:** update dependency @modelcontextprotocol/sdk to ~1.32.2
+* **deps:** update dependency @modelcontextprotocol/sdk to ~1.32.2 (#896)
+* **deps:** update dependency @types/node to ~26.6.6
+* **deps:** update dependency @types/node to ~26.6.6 (#897)
+* **deps:** update step-security/harden-runner action to v2.22.3
+* **deps:** update step-security/harden-runner action to v2.22.3 (#898)
+* **deps:** update dependency @biomejs/biome to ~2.6.4
+* **deps:** update dependency @biomejs/biome to ~2.6.4 (#900)
+* **deps:** update node:26-alpine docker digest to c6ad9e9
+* **deps:** update all non-major dependencies
+* **deps:** update node.js to 8996bb5
+* **ci:** remove auto-assign workflow
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to e563159
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to e834d2c
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to 0de7fdd
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to 310d9bb
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to 5425a03
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to 4b6edd5
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to ba3dd92
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to cdf6ee3
+* **deps:** update dependency @biomejs/biome to ~2.6.6
+* **deps:** update node.js to 6bd9ab4
+* **deps:** update step-security/harden-runner action to v2.23.0
+* **deps:** update ossf/scorecard-action action to v2.6.0
+* **deps:** update dependency fast-check to ~4.11.0
+* **deps:** update all non-major dependencies
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to 7d89a07
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to cf2e5e7
+* point repository URLs to gander-mcp
+* **docker:** point image references to ghcr.io/gander-mcp
+* **deps:** update actions/setup-node action to v7.2.0
+* **deps:** update step-security/harden-runner action to v2.24.0
+* **deps:** update raven-actions/actionlint action to v2.3.0
+* rename npm package scope to @gander-mcp
+
 ## [3.11.0](https://github.com/gander-tools/osm-tagging-schema-mcp/compare/v3.10.1...v3.11.0) (2026-10-02)
 
 ### Build

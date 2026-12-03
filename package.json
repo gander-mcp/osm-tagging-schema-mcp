@@ -1,6 +1,6 @@
 {
 	"name": "@gander-mcp/osm-tagging-schema-mcp",
-	"version": "3.11.0",
+	"version": "3.12.0",
 	"description": "MCP server for querying and validating OpenStreetMap tags",
 	"mcpName": "io.github.gander-mcp/osm-tagging-schema-mcp",
 	"type": "module",
