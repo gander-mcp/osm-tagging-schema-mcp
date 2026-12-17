@@ -47,68 +47,44 @@ jobs:
         id: pr-check
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH_NAME: ${{ steps.branch.outputs.name }}
         run: |
           # Check if PR already exists for this branch
-          PR_EXISTS=$(gh pr list --head "${{ steps.branch.outputs.name }}" --json number --jq 'length')
+          PR_EXISTS=$(gh pr list --head "$BRANCH_NAME" --json number --jq 'length')
           echo "exists=${PR_EXISTS}" >> "$GITHUB_OUTPUT"
-
-      - name: Get commit messages
-        id: commits
-        if: steps.pr-check.outputs.exists == '0'
-        run: |
-          # Get all commit messages since branching from base
-          BASE_BRANCH="${{ steps.branch.outputs.base }}"
-          COMMITS=$(git log "origin/${BASE_BRANCH}..HEAD" --pretty=format:"- %s" | head -n 10)
-
-          # Get first commit title for PR title
-          FIRST_COMMIT_TITLE=$(git log "origin/${BASE_BRANCH}..HEAD" --pretty=format:"%s" | tail -n 1)
-          echo "first_title=${FIRST_COMMIT_TITLE}" >> "$GITHUB_OUTPUT"
-
-          # Escape newlines for GitHub output
-          COMMITS="${COMMITS//'%'/'%25'}"
-          COMMITS="${COMMITS//$'\n'/'%0A'}"
-          COMMITS="${COMMITS//$'\r'/'%0D'}"
-
-          {
-            echo "messages<<EOF"
-            echo "$COMMITS"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
 
       - name: Create Pull Request
         if: steps.pr-check.outputs.exists == '0'
         env:
           # Use PAT if available, otherwise use GITHUB_TOKEN
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
+          BRANCH_NAME: ${{ steps.branch.outputs.name }}
+          BASE_BRANCH: ${{ steps.branch.outputs.base }}
         continue-on-error: true
         id: create-pr
         run: |
-          # Create PR with informative title and body
-          echo "Creating PR with title: ${{ steps.commits.outputs.first_title }}"
-          echo "Base branch: ${{ steps.branch.outputs.base }}"
-          echo "Head branch: ${{ steps.branch.outputs.name }}"
+          TITLE=$(git log "origin/${BASE_BRANCH}..HEAD" --reverse --pretty=format:"%s" | sed -n 1p)
+          {
+            echo "## 📝 Commits"
+            echo
+            git log "origin/${BASE_BRANCH}..HEAD" -n 10 --pretty=format:"- %s"
+          } > "$RUNNER_TEMP/pr-body.md"
 
           if gh pr create \
-            --base "${{ steps.branch.outputs.base }}" \
-            --head "${{ steps.branch.outputs.name }}" \
-            --title "${{ steps.commits.outputs.first_title }}" \
-            --body "$(cat <<'EOF'
-          ## 📝 Commits
-
-          ${{ steps.commits.outputs.messages }}
-          EOF
-          )"; then
-            echo "success=true" >> "$GITHUB_OUTPUT"
+            --base "$BASE_BRANCH" \
+            --head "$BRANCH_NAME" \
+            --title "$TITLE" \
+            --body-file "$RUNNER_TEMP/pr-body.md"; then
             echo "✅ PR created successfully"
           else
-            EXIT_CODE=$?
-            echo "success=false" >> "$GITHUB_OUTPUT"
-            echo "❌ PR creation failed with exit code: ${EXIT_CODE}"
+            echo "❌ PR creation failed"
             exit 1
           fi
 
       - name: Setup Instructions (if PR creation failed)
         if: steps.pr-check.outputs.exists == '0' && steps.create-pr.outcome == 'failure'
+        env:
+          BRANCH_NAME: ${{ steps.branch.outputs.name }}
         run: |
           echo "::error title=PR Creation Failed::Failed to create Pull Request automatically"
           echo ""
@@ -125,20 +101,23 @@ jobs:
           echo "- Add it as a repository secret named 'PAT_TOKEN'"
           echo ""
           echo "📖 Manual PR creation:"
-          echo "   Visit: https://github.com/${{ github.repository }}/pull/new/${{ steps.branch.outputs.name }}"
+          echo "   Visit: https://github.com/${{ github.repository }}/pull/new/${BRANCH_NAME}"
           echo ""
 
       - name: PR Info
         if: steps.pr-check.outputs.exists == '0' && steps.create-pr.outcome == 'success'
         env:
+          BRANCH_NAME: ${{ steps.branch.outputs.name }}
           GH_TOKEN: ${{ secrets.PAT_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          PR_URL=$(gh pr view "${{ steps.branch.outputs.name }}" --json url --jq '.url')
+          PR_URL=$(gh pr view "${BRANCH_NAME}" --json url --jq '.url')
           echo "✅ Pull Request created: ${PR_URL}"
           echo "::notice title=PR Created::Pull Request created at ${PR_URL}"
 
       - name: PR Already Exists
         if: steps.pr-check.outputs.exists != '0'
+        env:
+          BRANCH_NAME: ${{ steps.branch.outputs.name }}
         run: |
           echo "ℹ️  Pull Request already exists for this branch"
-          echo "::notice title=PR Exists::A Pull Request already exists for branch ${{ steps.branch.outputs.name }}"
+          echo "::notice title=PR Exists::A Pull Request already exists for branch ${BRANCH_NAME}"
