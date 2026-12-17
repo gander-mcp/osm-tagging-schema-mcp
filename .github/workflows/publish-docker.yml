@@ -126,8 +126,8 @@ jobs:
                 ;;
 
               pr)
-                if [ -z "$PR_NUMBER" ]; then
-                  echo "::error::PR number is required for PR builds"
+                if ! [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+                  echo "::error::PR number is required for PR builds and must be a positive integer"
                   echo "should-build=false" >> "$GITHUB_OUTPUT"
                   exit 1
                 fi
@@ -218,7 +218,7 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
-            type=raw,value=latest,enable=${{ needs.extract-version.outputs.is-latest == 'true' }},priority=1000
+            type=raw,value=latest,enable=${{ needs.extract-version.outputs.is-release == 'true' && needs.extract-version.outputs.is-latest == 'true' }},priority=1000
             type=raw,value=${{ needs.extract-version.outputs.version-tag }},enable=${{ needs.extract-version.outputs.is-release == 'true' }},priority=900
             type=edge,enable=${{ needs.extract-version.outputs.version-tag == 'edge' }},priority=800
             type=raw,value=${{ needs.extract-version.outputs.version-tag }},enable=${{ startsWith(needs.extract-version.outputs.version-tag, 'pr-') }},priority=700
@@ -332,16 +332,17 @@ jobs:
       # Generate Job Summary
       - name: Generate build summary
         if: always()
+        env:
+          VERSION_TAG: ${{ needs.extract-version.outputs.version-tag }}
+          IS_RELEASE: ${{ needs.extract-version.outputs.is-release }}
+          CHECKOUT_REF: ${{ needs.extract-version.outputs.checkout-ref }}
+          COMMIT_SHA: ${{ steps.build-info.outputs.commit-sha }}
+          COMMIT_SHORT: ${{ steps.build-info.outputs.commit-short }}
+          COMMIT_MSG: ${{ steps.build-info.outputs.commit-msg }}
+          COMMIT_DATE: ${{ steps.build-info.outputs.commit-date }}
+          PACKAGE_VERSION: ${{ steps.build-info.outputs.package-version }}
+          DIGEST: ${{ steps.digest.outputs.digest }}
         run: |
-          VERSION_TAG="${{ needs.extract-version.outputs.version-tag }}"
-          IS_RELEASE="${{ needs.extract-version.outputs.is-release }}"
-          CHECKOUT_REF="${{ needs.extract-version.outputs.checkout-ref }}"
-          COMMIT_SHA="${{ steps.build-info.outputs.commit-sha }}"
-          COMMIT_SHORT="${{ steps.build-info.outputs.commit-short }}"
-          COMMIT_MSG="${{ steps.build-info.outputs.commit-msg }}"
-          COMMIT_DATE="${{ steps.build-info.outputs.commit-date }}"
-          PACKAGE_VERSION="${{ steps.build-info.outputs.package-version }}"
-          DIGEST="${{ steps.digest.outputs.digest }}"
 
           # Determine build type label
           if [ "$IS_RELEASE" = "true" ]; then
