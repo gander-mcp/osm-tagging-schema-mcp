@@ -14,7 +14,7 @@ on:
           - pr
         default: edge
       version:
-        description: "NPM package version to build (required for release builds, e.g., 1.2.3)"
+        description: "Release version, e.g. 1.2.3 (release builds; empty = latest release)"
         required: false
         type: string
       pr_number:
@@ -69,11 +69,15 @@ jobs:
 
             case "$BUILD_TYPE" in
               release)
-                GIT_TAG="v${{ inputs.version }}"
+                VERSION="${{ inputs.version }}"
+                if [ -z "$VERSION" ]; then
+                  VERSION=$(gh release view --repo "${{ github.repository }}" --json tagName --jq '.tagName | ltrimstr("v")')
+                fi
+                GIT_TAG="v$VERSION"
 
                 # Validate version format
-                if ! [[ "${{ inputs.version }}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-                  echo "::error::Invalid version format: '${{ inputs.version }}'. Expected semantic version (e.g., 1.2.3)"
+                if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                  echo "::error::Invalid version format: '$VERSION'. Expected semantic version (e.g., 1.2.3)"
                   echo "should-build=false" >> "$GITHUB_OUTPUT"
                   exit 1
                 fi

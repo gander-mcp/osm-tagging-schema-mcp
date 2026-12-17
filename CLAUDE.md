@@ -214,12 +214,12 @@ Every feature implementation MUST follow this workflow:
 - **Automated Testing**: GitHub Actions runs Node.js tests on every push/PR
 - **Fuzzing**: Property-based testing with fast-check runs on every push/PR and weekly
 - **Code Quality**: BiomeJS checks for linting and formatting issues
-- **Auto-PR Creation**: Automatic Pull Request creation for `claude/*` branches
+- **Auto-PR Creation**: Automatic Pull Request creation for Conventional Commits branches (`feat/*`, `fix/*`, `ci/*`, ...)
 - **Automatic Labeling**: srvaroa/labeler automatically manages PR/issue labels based on:
   - File changes (documentation, tests, core, docker, workflows, etc.)
   - PR size (small/medium/large/xlarge)
   - PR state (draft = work-in-progress)
-  - Branch patterns (claude/* = "claude code" label)
+  - Branch patterns (renovate/* = "renovate" label)
 - **Renovate**: Automated dependency updates and security patches
 - **Release**: Automated npm releases with semantic versioning
 - **Distribution**: Package available via `npx` command
@@ -612,7 +612,7 @@ for (const tool of tools) {
 
 **Status**: Full implementation with SLSA Level 3 attestations
 
-- **GitHub Actions Workflow**: Manual publishing via `publish-npm.yml` (workflow_dispatch with version input)
+- **GitHub Actions Workflow**: Manual publishing via `publish-npm.yml` (workflow_dispatch, version read from package.json)
 - **NPM Provenance**: Build provenance attestations linking to GitHub Actions builds
 - **SLSA Level 3 Attestations**: Comprehensive build provenance with SBOM
 - **Security Documentation**: Complete user and maintainer guides
@@ -676,7 +676,7 @@ This project follows an **intent-based workflow** organized around features, not
 ### Workflow Principles
 
 1. **Clean State Before New Work**: When instructed to "refresh" or "clean", switch to master, pull latest, read CLAUDE.md
-2. **Feature Branch Creation**: Create branch ONLY when instructed to push changes. Branch naming: `claude/<feature-description>-<session-id>`
+2. **Feature Branch Creation**: Create branch ONLY when instructed to push changes. Branch naming: `<type>/<short-description>`, where `<type>` is a Conventional Commits type (e.g. `ci/release-workflow-inputs`); `claude/*` branches are forbidden
 3. **Feature Branch Lifecycle**: Continue using same branch for all related changes until explicitly told "new feature"
 4. **Testing Requirements**: Run tests for code changes, skip for documentation-only changes
 
