@@ -224,8 +224,9 @@ Every feature implementation MUST follow this workflow:
 - **Release**: Automated npm releases with semantic versioning
 - **Distribution**: Package available via `npx` command
 - **Docker Builds**:
-  - Manual builds via workflow_dispatch after NPM publish (release builds)
-  - Manual rebuilds via workflow_dispatch for specific versions
+  - Manual builds via workflow_dispatch after NPM publish (release builds): the version is the tag selected in "Use workflow from"; the optional `version` input overrides it, and a branch without `version` fails
+  - Only the newest published release gets the `latest` image tag; older versions get only `X.Y.Z`
+  - Tags created before this behavior keep the old workflow file, so rebuild old versions from a branch with the `version` input
   - Edge builds on master push for development testing
 
 #### GitHub Actions Workflow Requirements
