@@ -676,7 +676,7 @@ This project follows an **intent-based workflow** organized around features, not
 ### Workflow Principles
 
 1. **Clean State Before New Work**: When instructed to "refresh" or "clean", switch to master, pull latest, read CLAUDE.md
-2. **Feature Branch Creation**: Create branch ONLY when instructed to push changes. Branch naming: `claude/<feature-description>-<session-id>`
+2. **Feature Branch Creation**: Create branch ONLY when instructed to push changes. Branch naming: `<type>/<short-description>`, where `<type>` is a Conventional Commits type (e.g. `ci/release-workflow-inputs`); `claude/*` branches are forbidden
 3. **Feature Branch Lifecycle**: Continue using same branch for all related changes until explicitly told "new feature"
 4. **Testing Requirements**: Run tests for code changes, skip for documentation-only changes
 
