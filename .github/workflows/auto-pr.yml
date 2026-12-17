@@ -1,9 +1,18 @@
-name: Auto Create PR for Claude Branches
+name: Auto Create PR for Feature Branches
 
 on:
   push:
     branches:
-      - "claude/**"
+      - "feat/**"
+      - "fix/**"
+      - "docs/**"
+      - "style/**"
+      - "refactor/**"
+      - "perf/**"
+      - "test/**"
+      - "build/**"
+      - "ci/**"
+      - "chore/**"
 
 permissions:
   contents: read
@@ -29,11 +38,6 @@ jobs:
           # Get current branch name
           BRANCH_NAME="${GITHUB_REF#refs/heads/}"
           echo "name=${BRANCH_NAME}" >> "$GITHUB_OUTPUT"
-
-          # Extract feature description from branch name
-          # Format: claude/<feature-description>-<session-id>
-          FEATURE_DESC=$(echo "${BRANCH_NAME}" | sed 's/^claude\///' | sed 's/-[^-]*$//' | tr '-' ' ' | sed 's/\b\(.\)/\u\1/g')
-          echo "feature=${FEATURE_DESC}" >> "$GITHUB_OUTPUT"
 
           # Get the default branch (main or master)
           DEFAULT_BRANCH=$(git remote show origin | grep 'HEAD branch' | cut -d' ' -f5)

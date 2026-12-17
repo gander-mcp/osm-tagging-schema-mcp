@@ -1,10 +1,6 @@
 version: 1
 
 labels:
-  # Label PRs from claude/ branches
-  - label: "claude code"
-    branch: "^claude/.*"
-
   # Label PRs from renovate/ branches
   - label: "renovate"
     branch: "^renovate/.*"
