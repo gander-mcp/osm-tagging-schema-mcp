@@ -4,6 +4,46 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [3.13.0](https://github.com/gander-mcp/osm-tagging-schema-mcp/compare/v3.12.0...v3.13.0) (2026-12-17)
+
+### Bug Fixes
+
+* **deps:** update dependency @openstreetmap/id-tagging-schema to ~7.4.0
+* **ci:** stop script injection from branch names and commit messages in auto PR
+
+
+### CI/CD
+
+* **release:** pick version bump from a list and drop redundant version inputs
+* run auto PR on conventional branches and drop claude/* rules
+
+
+### Documentation
+
+* require conventional branch names
+
+
+### Miscellaneous Tasks
+
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to 73d49fe
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to f7efb43
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to 8fba2b2
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to de28e50
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to b9cc708
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to 2a0aa70
+* **deps:** update dependency @biomejs/biome to ~2.6.10
+* **deps:** update node.js to 0b8e30c
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to 89c2f37
+* **deps:** update dependency lefthook to ~2.3.1
+* **deps:** update dependency lefthook to ~2.3.2
+* **deps:** update dependency @types/node to ~26.6.12
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to 585d973
+* **deps:** update node.js to 86e5f87
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to dfd9431
+* **deps:** update all non-major dependencies
+* **deps:** update gcr.io/oss-fuzz-base/base-builder-javascript docker digest to 375b473
+* **deps:** update dependency lefthook to ~2.3.3
+
 ## [3.12.0](https://github.com/gander-mcp/osm-tagging-schema-mcp/compare/v3.11.0...v3.12.0) (2026-12-03)
 
 ### Bug Fixes
