@@ -3,10 +3,15 @@ name: 1. Prepare Release
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: 'Release version (e.g., 1.2.3) — no "v" prefix'
+      bump:
+        description: "Version bump"
         required: true
-        type: string
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
 
 # Minimal permissions at workflow level (principle of least privilege)
 permissions: read-all
@@ -27,16 +32,6 @@ jobs:
           disable-sudo: "true"
           egress-policy: "audit"
 
-      - name: Validate version format
-        run: |
-          VERSION="${{ inputs.version }}"
-          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Invalid version format: '$VERSION'"
-            echo "Expected: x.y.z (e.g., 1.2.3) — no 'v' prefix"
-            exit 1
-          fi
-          echo "✅ Version format valid: $VERSION"
-
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,13 +41,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - name: Create release branch
-        run: |
-          VERSION="${{ inputs.version }}"
-          BRANCH="release/${VERSION}"
-          git checkout -b "$BRANCH"
-          echo "✅ Created branch: $BRANCH"
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -65,36 +53,35 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Bump version in package.json and package-lock.json
+      - name: Bump version and create release branch
+        env:
+          BUMP: ${{ inputs.bump }}
         run: |
-          VERSION="${{ inputs.version }}"
-          npm version "$VERSION" --no-git-tag-version
-          echo "✅ Version bumped to $VERSION"
-          echo "package.json: $(node -p "require('./package.json').version")"
+          npm version "$BUMP" --no-git-tag-version
+          VERSION=$(node -p "require('./package.json').version")
+          git checkout -b "release/${VERSION}"
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "✅ Version bumped to $VERSION on release/${VERSION}"
 
       - name: Update CHANGELOG.md
         run: |
-          VERSION="${{ inputs.version }}"
           ./node_modules/.bin/git-cliff --tag "v${VERSION}" --unreleased --prepend CHANGELOG.md
           echo "✅ CHANGELOG.md updated with entries for v${VERSION}"
 
       - name: Commit changes
         run: |
-          VERSION="${{ inputs.version }}"
           git add package.json package-lock.json CHANGELOG.md
           git commit -m "chore(release): v${VERSION}"
           echo "✅ Changes committed"
 
       - name: Push release branch
         run: |
-          VERSION="${{ inputs.version }}"
           git push -u origin "release/${VERSION}"
           echo "✅ Branch pushed: release/${VERSION}"
 
       - name: Create Pull Request
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
         run: |
           cat > /tmp/pr-body.md << EOF
           ## Release v${VERSION}
@@ -109,7 +96,7 @@ jobs:
 
           ### Next steps after merging
 
-          1. Run **Publish NPM** workflow with version \`${VERSION}\`, then approve the staged package on npm
+          1. Run **Publish NPM** workflow from master, then approve the staged package on npm
           2. Run **Docker Build and Publish** workflow with \`build_type=release\` and version \`${VERSION}\`
           EOF
 

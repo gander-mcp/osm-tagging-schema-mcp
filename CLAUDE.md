@@ -612,7 +612,7 @@ for (const tool of tools) {
 
 **Status**: Full implementation with SLSA Level 3 attestations
 
-- **GitHub Actions Workflow**: Manual publishing via `publish-npm.yml` (workflow_dispatch with version input)
+- **GitHub Actions Workflow**: Manual publishing via `publish-npm.yml` (workflow_dispatch, version read from package.json)
 - **NPM Provenance**: Build provenance attestations linking to GitHub Actions builds
 - **SLSA Level 3 Attestations**: Comprehensive build provenance with SBOM
 - **Security Documentation**: Complete user and maintainer guides

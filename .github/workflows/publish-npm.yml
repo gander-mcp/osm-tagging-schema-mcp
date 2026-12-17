@@ -1,12 +1,7 @@
 name: 2. Publish NPM
 
 on:
-  workflow_dispatch:
-    inputs:
-      version:
-        description: "NPM package version to publish (e.g., 1.2.3)"
-        required: true
-        type: string
+  workflow_dispatch: # publishes the version from package.json
 
 # Minimal permissions at workflow level (principle of least privilege)
 permissions: read-all
@@ -33,16 +28,19 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Parse version inputs
+      - name: Read version from package.json
         id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION_WITHOUT_V="${{ inputs.version }}"
-          if ! [[ "$VERSION_WITHOUT_V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Invalid version format: '$VERSION_WITHOUT_V'. Expected semantic version (e.g., 1.2.3)"
+          VERSION=$(node -p "require('./package.json').version")
+          # Guard: a second run would turn the published release back into a draft
+          if [ "$(gh release view "v${VERSION}" --json isDraft --jq .isDraft 2>/dev/null)" = "false" ]; then
+            echo "::error::Release v${VERSION} already exists. Run Prepare Release and merge its PR first."
             exit 1
           fi
-          echo "version=$VERSION_WITHOUT_V" >> "$GITHUB_OUTPUT"
-          echo "tag=v${VERSION_WITHOUT_V}" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -70,24 +68,6 @@ jobs:
           EOF
           echo "✓ Generated src/version.json:"
           cat src/version.json
-
-      - name: Verify package.json version matches release version
-        env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          PACKAGE_VERSION=$(node -p "require('./package.json').version")
-
-          if [ "$PACKAGE_VERSION" != "$RELEASE_VERSION" ]; then
-            echo "❌ Version mismatch detected:"
-            echo "  package.json version: $PACKAGE_VERSION"
-            echo "  Workflow input version: $RELEASE_VERSION"
-            echo ""
-            echo "package.json version must match the version specified in the workflow input."
-            echo "Run the Prepare Release workflow first to bump the version in package.json."
-            exit 1
-          fi
-
-          echo "✅ Version validation passed: $PACKAGE_VERSION"
 
       - name: Run Tests
         uses: ./.github/actions/run-tests
