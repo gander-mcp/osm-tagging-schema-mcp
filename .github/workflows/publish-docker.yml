@@ -14,7 +14,7 @@ on:
           - pr
         default: edge
       version:
-        description: "Release version, e.g. 1.2.3 (release builds; empty = latest release)"
+        description: "Release builds only: optional override, e.g. 1.2.3 (default = tag selected in 'Use workflow from')"
         required: false
         type: string
       pr_number:
@@ -36,6 +36,7 @@ jobs:
       version-tag: ${{ steps.version.outputs.version-tag }}
       should-build: ${{ steps.version.outputs.should-build }}
       is-release: ${{ steps.version.outputs.is-release }}
+      is-latest: ${{ steps.version.outputs.is-latest }}
       checkout-ref: ${{ steps.version.outputs.checkout-ref }}
       git-tag: ${{ steps.version.outputs.git-tag }}
 
@@ -57,21 +58,34 @@ jobs:
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          BUILD_TYPE: ${{ inputs.build_type }}
+          INPUT_VERSION: ${{ inputs.version }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           VERSION_TAG=""
           GIT_TAG=""
           SHOULD_BUILD="false"
           IS_RELEASE="false"
+          IS_LATEST="false"
           CHECKOUT_REF=""
 
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            BUILD_TYPE="${{ inputs.build_type }}"
-
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             case "$BUILD_TYPE" in
               release)
-                VERSION="${{ inputs.version }}"
-                if [ -z "$VERSION" ]; then
-                  VERSION=$(gh release view --repo "${{ github.repository }}" --json tagName --jq '.tagName | ltrimstr("v")')
+                # Explicit version wins, otherwise the tag picked in "Use workflow from"
+                if [ -n "$INPUT_VERSION" ]; then
+                  VERSION="$INPUT_VERSION"
+                elif [ "$REF_TYPE" = "tag" ]; then
+                  VERSION="${REF_NAME#v}"
+                else
+                  echo "::error::Release builds need a version: select a tag in 'Use workflow from' or provide the 'version' input."
+                  echo "should-build=false" >> "$GITHUB_OUTPUT"
+                  exit 1
                 fi
                 GIT_TAG="v$VERSION"
 
@@ -83,10 +97,16 @@ jobs:
                 fi
 
                 # Check if release exists
-                if ! gh release view "$GIT_TAG" --repo "${{ github.repository }}" > /dev/null 2>&1; then
+                if ! gh release view "$GIT_TAG" --repo "$REPO" > /dev/null 2>&1; then
                   echo "::error::Release $GIT_TAG does not exist. Create release first via the Publish NPM workflow."
                   echo "should-build=false" >> "$GITHUB_OUTPUT"
                   exit 1
+                fi
+
+                # Only the newest published release may move the 'latest' image tag
+                LATEST_TAG=$(gh release view --repo "$REPO" --json tagName --jq .tagName)
+                if [ "$LATEST_TAG" = "$GIT_TAG" ]; then
+                  IS_LATEST="true"
                 fi
 
                 # Strip 'v' prefix for Docker tags (v3.6.0 -> 3.6.0)
@@ -94,20 +114,18 @@ jobs:
                 IS_RELEASE="true"
                 SHOULD_BUILD="true"
                 CHECKOUT_REF="refs/tags/$GIT_TAG"
-                echo "✅ Manual Docker build for version: $VERSION_TAG (git tag: $GIT_TAG)"
+                echo "✅ Manual Docker build for version: $VERSION_TAG (git tag: $GIT_TAG, latest: $IS_LATEST)"
                 ;;
 
               edge)
                 VERSION_TAG="edge"
                 IS_RELEASE="false"
                 SHOULD_BUILD="true"
-                CHECKOUT_REF="refs/heads/${{ github.event.repository.default_branch }}"
-                echo "✅ Edge build from ${{ github.event.repository.default_branch }} branch"
+                CHECKOUT_REF="refs/heads/$DEFAULT_BRANCH"
+                echo "✅ Edge build from $DEFAULT_BRANCH branch"
                 ;;
 
               pr)
-                PR_NUMBER="${{ inputs.pr_number }}"
-
                 if [ -z "$PR_NUMBER" ]; then
                   echo "::error::PR number is required for PR builds"
                   echo "should-build=false" >> "$GITHUB_OUTPUT"
@@ -136,6 +154,7 @@ jobs:
             echo "version-tag=$VERSION_TAG"
             echo "git-tag=$GIT_TAG"
             echo "is-release=$IS_RELEASE"
+            echo "is-latest=$IS_LATEST"
             echo "should-build=$SHOULD_BUILD"
             echo "checkout-ref=$CHECKOUT_REF"
           } >> "$GITHUB_OUTPUT"
@@ -199,7 +218,7 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
-            type=raw,value=latest,enable=${{ needs.extract-version.outputs.is-release == 'true' }},priority=1000
+            type=raw,value=latest,enable=${{ needs.extract-version.outputs.is-latest == 'true' }},priority=1000
             type=raw,value=${{ needs.extract-version.outputs.version-tag }},enable=${{ needs.extract-version.outputs.is-release == 'true' }},priority=900
             type=edge,enable=${{ needs.extract-version.outputs.version-tag == 'edge' }},priority=800
             type=raw,value=${{ needs.extract-version.outputs.version-tag }},enable=${{ startsWith(needs.extract-version.outputs.version-tag, 'pr-') }},priority=700
