@@ -62,8 +62,8 @@ The MCP server exposes OpenStreetMap's tagging schema as a set of queryable tool
 ## Technical Stack
 
 - **Runtime**: Node.js 24 or 26 (`engines`: `^24.0.0 || ^26.0.0`)
-  - **CI/CD & Production**: Node.js 26 (every `setup-node` step sets `node-version: '26'` explicitly)
-  - **Compatibility**: Node.js 24 verified by the `test` job matrix `[26, 24]`
+  - **CI/CD & Production**: Node.js 26 (every `setup-node` step sets `node-version: '26.15.1'` explicitly)
+  - **Compatibility**: Node.js 24 verified by the `test` job matrix `[26.15.1, 24]`
   - **Development**: Node.js 24 or 26 (see `.nvmrc` for preferred)
   - **npm**: 10+ or 11+ (npm 11.6.4+ required for publishing workflow only)
 - **Language**: TypeScript 5.x
@@ -235,7 +235,7 @@ Every feature implementation MUST follow this workflow:
 
 1. **Version Pinning**: Pin ALL action versions with commit SHA (no floating versions)
 2. **Package Manager**: Always use `npm` and `npx` (not yarn/pnpm)
-3. **Node.js Version**: Always set `node-version: '26'` explicitly (even if it is the default) with npm 11.19.1 explicitly installed; the only exception is the `test` job matrix `[26, 24]`
+3. **Node.js Version**: Always set `node-version: '26.15.1'` explicitly and use the bundled npm (no `npm install -g npm`); the only exception is the `test` job matrix `[26.15.1, 24]`
    - Note: npm 11.6.4+ is required for `npm publish --provenance` (SLSA attestations)
    - End users can use Node.js 24 or 26 with npm 10+ (engines allows both)
 4. **No npm cache**: Forbidden to use `cache: npm` in setup-node (causes PR issues)

@@ -16,7 +16,7 @@ context: |
   - Tests read expected values dynamically from schema JSON (no hardcoded values, no sampling;
     validate every value individually, bidirectionally)
   - Dependencies use tilde (~) ranges only - never ^ or exact
-  - GitHub Actions: pin actions by commit SHA, Node 26 (explicit node-version) + npm 11.19.1, test matrix 26/24, npm only, no cache: npm
+  - GitHub Actions: pin actions by commit SHA, Node 26.15.1 (explicit node-version) with its bundled npm, test matrix 26.15.1/24, npm only, no cache: npm
   - Conventional commits; update docs/ and CHANGELOG [Unreleased] with behavior changes
   - Pre-push: npm run test:unit, test:integration, typecheck, lint, build must pass
   Details: see CLAUDE.md
