@@ -20,7 +20,7 @@
 # Pinned to manifest list digest for security and multi-platform compatibility
 # This digest references a manifest list (includes linux/amd64; only linux/amd64 is built and published)
 # To update: curl -s https://hub.docker.com/v2/repositories/library/node/tags/26-alpine | jq -r '.digest'
-FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS builder
+FROM --platform=$BUILDPLATFORM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS builder
 
 # Build arguments for multi-platform support
 ARG BUILDPLATFORM
@@ -52,7 +52,7 @@ RUN test -f dist/index.js || (echo "Build failed: dist/index.js not found" && ex
 # This digest references a manifest list (includes linux/amd64; only linux/amd64 is built and published)
 # Docker BuildKit automatically uses the target platform (no need for --platform=$TARGETPLATFORM)
 # To update: curl -s https://hub.docker.com/v2/repositories/library/node/tags/26-alpine | jq -r '.digest'
-FROM node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e AS runtime-base
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS runtime-base
 
 # Set working directory
 WORKDIR /app
