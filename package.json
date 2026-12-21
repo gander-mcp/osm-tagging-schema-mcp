@@ -73,7 +73,7 @@
 		"SECURITY.md"
 	],
 	"dependencies": {
-		"@modelcontextprotocol/sdk": "~1.32.2",
+		"@modelcontextprotocol/sdk": "~1.32.3",
 		"@openstreetmap/id-tagging-schema": "~7.4.0"
 	},
 	"devDependencies": {
