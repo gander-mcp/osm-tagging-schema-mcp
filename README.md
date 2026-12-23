@@ -62,6 +62,8 @@ The tool has limitations. Know what to expect before relying on it: it answers f
 | `flat_to_json`            | Lossless, including `;`, spaces, `=`, Unicode, `:` and `/`                              | Duplicate keys and control characters are accepted silently                                                           |
 | `json_to_flat`            | Lossless round-trip (100%); bad input rejected                                          | Keys are not sorted alphabetically, input order is kept                                                               |
 
+Tag collections are limited to 1000 tags, and each key and value to 255 characters.
+
 Across all tools, invalid input never crashed the server: errors are readable or the result is an empty list.
 
 ## Summary
@@ -99,6 +101,8 @@ stdio is the default. Set `TRANSPORT=http` to serve over HTTP (streamable, port 
 | `PORT`         | `3000`                                             | HTTP port                            |
 | `HOST`         | `0.0.0.0`                                          | HTTP bind address                    |
 | `CORS_ORIGINS` | `http://localhost:6274,https://mcp.ziziyi.com`     | Comma-separated allowed CORS origins |
+| `MAX_SESSIONS` | `100`                                              | Live session limit; more get 503     |
+| `SESSION_IDLE_TIMEOUT_MS` | `1800000` (30 minutes)                  | Idle sessions are closed after this  |
 | `LOG_LEVEL`    | `INFO`                                             | `SILENT`, `ERROR`, `WARN`, `INFO`, `DEBUG` |
 
 ```bash
@@ -106,6 +110,8 @@ docker run --rm -p 3000:3000 -e TRANSPORT=http ghcr.io/gander-mcp/osm-tagging-sc
 ```
 
 Endpoints: `GET /health` (liveness), `GET /ready` (schema loaded), `GET /version`.
+
+The HTTP transport has no authentication. Request bodies above 1 MiB get 413. MCP requests with an `Origin` header get 403 unless the origin is listed in `CORS_ORIGINS` (or the list contains `*`). This includes a browser app served from the same host behind a reverse proxy, so list its origin too. Requests without `Origin` (non-browser clients) are accepted.
 
 ## License
 

@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [Unreleased]
+
+### Security
+
+* **BREAKING (maintainers):** the Docker publish workflow no longer builds pull requests; the `pr` build type and the `pr_number` input are removed
+* the image build job no longer persists git credentials
+* **BREAKING:** tag input above 1000 tags, or with a key or value over 255 characters, is rejected
+* **BREAKING (HTTP):** request bodies above 1 MiB get 413
+* **BREAKING (HTTP):** MCP requests with an `Origin` not listed in `CORS_ORIGINS` get 403
+* **http:** limit live sessions (`MAX_SESSIONS`, default 100) and close idle ones (`SESSION_IDLE_TIMEOUT_MS`, default 30 minutes)
+* **http:** log only the first 8 characters of session IDs
+* **http:** stop the SSE keep-alive timer when the connection closes
+
 ## [3.13.0](https://github.com/gander-mcp/osm-tagging-schema-mcp/compare/v3.12.0...v3.13.0) (2026-12-17)
 
 ### Bug Fixes
