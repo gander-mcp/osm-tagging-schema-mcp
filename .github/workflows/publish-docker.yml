@@ -11,14 +11,9 @@ on:
         options:
           - release
           - edge
-          - pr
         default: edge
       version:
         description: "Release builds only: optional override, e.g. 1.2.3 (default = tag selected in 'Use workflow from')"
-        required: false
-        type: string
-      pr_number:
-        description: "Pull request number (required for PR builds, e.g., 123)"
         required: false
         type: string
 
@@ -61,7 +56,6 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BUILD_TYPE: ${{ inputs.build_type }}
           INPUT_VERSION: ${{ inputs.version }}
-          PR_NUMBER: ${{ inputs.pr_number }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
@@ -125,20 +119,6 @@ jobs:
                 echo "✅ Edge build from $DEFAULT_BRANCH branch"
                 ;;
 
-              pr)
-                if ! [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
-                  echo "::error::PR number is required for PR builds and must be a positive integer"
-                  echo "should-build=false" >> "$GITHUB_OUTPUT"
-                  exit 1
-                fi
-
-                VERSION_TAG="pr-$PR_NUMBER"
-                IS_RELEASE="false"
-                SHOULD_BUILD="true"
-                CHECKOUT_REF="refs/pull/$PR_NUMBER/head"
-                echo "✅ PR build for PR #$PR_NUMBER (from refs/pull/$PR_NUMBER/head)"
-                ;;
-
               *)
                 echo "::error::Unknown build type: $BUILD_TYPE"
                 SHOULD_BUILD="false"
@@ -182,6 +162,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.extract-version.outputs.checkout-ref }}
+          persist-credentials: false
 
       - name: Get build info
         id: build-info
@@ -221,7 +202,6 @@ jobs:
             type=raw,value=latest,enable=${{ needs.extract-version.outputs.is-release == 'true' && needs.extract-version.outputs.is-latest == 'true' }},priority=1000
             type=raw,value=${{ needs.extract-version.outputs.version-tag }},enable=${{ needs.extract-version.outputs.is-release == 'true' }},priority=900
             type=edge,enable=${{ needs.extract-version.outputs.version-tag == 'edge' }},priority=800
-            type=raw,value=${{ needs.extract-version.outputs.version-tag }},enable=${{ startsWith(needs.extract-version.outputs.version-tag, 'pr-') }},priority=700
 
       - name: Download dist/ artifact from GitHub Release (release builds only)
         if: needs.extract-version.outputs.is-release == 'true'
@@ -345,8 +325,6 @@ jobs:
             BUILD_TYPE="🚀 Release"
           elif [ "$VERSION_TAG" = "edge" ]; then
             BUILD_TYPE="🔧 Edge (Development)"
-          elif [[ "$VERSION_TAG" == pr-* ]]; then
-            BUILD_TYPE="🔍 Pull Request"
           else
             BUILD_TYPE="❓ Unknown"
           fi
