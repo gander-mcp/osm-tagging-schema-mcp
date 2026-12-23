@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { requireToolMetadata } from "../metadata.js";
 import type { OsmToolDefinition } from "../types/index.js";
+import { assertWithinLimits } from "../utils/tag-parser.js";
 
 /**
  * Convert OSM tags from JSON format to flat text format (key=value per line)
@@ -35,6 +36,8 @@ export function jsonToFlat(input: string | Record<string, unknown>): string {
 	} else {
 		throw new Error("Input must be a string or object");
 	}
+
+	assertWithinLimits(tags);
 
 	// Convert to flat text format
 	const lines: string[] = [];

@@ -240,3 +240,11 @@ describe("jsonToFlat", () => {
 		});
 	});
 });
+
+describe("jsonToFlat size limits", () => {
+	it("should reject more than 1000 tags and values over 255 characters", () => {
+		const tags = Object.fromEntries(Array.from({ length: 1001 }, (_, i) => [`k${i}`, "v"]));
+		assert.throws(() => jsonToFlat(tags), { message: /1000 tags/ });
+		assert.throws(() => jsonToFlat({ k: "x".repeat(256) }), { message: /255 characters/ });
+	});
+});
