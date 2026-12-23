@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
 import { prompts } from "./prompts/index.js";
 import { tools } from "./tools/index.js";
 import { logger } from "./utils/logger.js";
@@ -56,6 +57,8 @@ interface TransportConfig {
 	port: number;
 	host: string;
 	corsOrigins: string[];
+	maxSessions: number;
+	sessionIdleTimeoutMs: number;
 }
 
 /**
@@ -75,20 +78,50 @@ function getTransportConfig(): TransportConfig {
 		? corsOriginsEnv.split(",").map((o) => o.trim())
 		: defaultOrigins;
 
-	return { type, port, host, corsOrigins };
+	const maxSessions = positiveInt(process.env.MAX_SESSIONS, 100);
+	const sessionIdleTimeoutMs = positiveInt(process.env.SESSION_IDLE_TIMEOUT_MS, 30 * 60 * 1000);
+
+	return { type, port, host, corsOrigins, maxSessions, sessionIdleTimeoutMs };
+}
+
+/** A typo must not silently disable a limit, so anything but a positive integer means default */
+function positiveInt(value: string | undefined, fallback: number): number {
+	const parsed = Number(value);
+	return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+const MAX_BODY_BYTES = 1024 * 1024;
+
+/** Read the request body; resolves to undefined once it exceeds MAX_BODY_BYTES */
+function readBody(req: http.IncomingMessage): Promise<string | undefined> {
+	return new Promise((resolve, reject) => {
+		const chunks: Buffer[] = [];
+		let size = 0;
+		req.on("data", (chunk: Buffer) => {
+			size += chunk.length;
+			// Keep draining without buffering, so the client can still read the response
+			if (size > MAX_BODY_BYTES) resolve(undefined);
+			else chunks.push(chunk);
+		});
+		req.on("end", () => resolve(Buffer.concat(chunks).toString("utf-8")));
+		req.on("error", reject);
+	});
+}
+
+function sendError(res: http.ServerResponse, status: number, code: number, message: string): void {
+	res.writeHead(status, { "Content-Type": "application/json" });
+	res.end(JSON.stringify({ jsonrpc: "2.0", error: { code, message }, id: null }));
 }
 
 /**
  * Wraps a ServerResponse to add SSE keep-alive functionality
  * When the response becomes an SSE stream, automatically sends ping messages every 15 seconds
  * @param res - The HTTP server response to wrap
- * @param req - The HTTP incoming request
  * @param keepAliveIntervalMs - Keep-alive ping interval in milliseconds (default: 15000ms = 15s)
  * @internal - Exported for testing purposes
  */
 export function wrapResponseWithKeepAlive(
 	res: http.ServerResponse,
-	req: http.IncomingMessage,
 	keepAliveIntervalMs = 15000,
 ): http.ServerResponse {
 	let keepAliveInterval: NodeJS.Timeout | undefined;
@@ -114,13 +147,13 @@ export function wrapResponseWithKeepAlive(
 
 		// Check if this is an SSE stream
 		const contentType = finalHeaders["Content-Type"] || finalHeaders["content-type"];
-		if (contentType === "text/event-stream") {
+		if (contentType === "text/event-stream" && !res.destroyed) {
 			logger.debug("SSE stream detected, enabling keep-alive", "KeepAlive");
 
 			// Start keep-alive ping interval
 			keepAliveInterval = setInterval(() => {
 				try {
-					if (!res.writableEnded) {
+					if (!res.writableEnded && !res.destroyed) {
 						res.write(":ping\n\n");
 						logger.debug("Keep-alive ping sent", "KeepAlive");
 					} else {
@@ -164,7 +197,8 @@ export function wrapResponseWithKeepAlive(
 	}) as typeof res.end;
 
 	// Clean up on connection close
-	req.on("close", () => {
+	// (the request emits "close" as soon as its body is consumed, so it cannot be used here)
+	res.once("close", () => {
 		if (keepAliveInterval) {
 			clearInterval(keepAliveInterval);
 			keepAliveInterval = undefined;
@@ -202,13 +236,46 @@ export function setCorsHeaders(
 	res.setHeader("Access-Control-Max-Age", "86400"); // 24 hours
 }
 
+interface Session {
+	transport: StreamableHTTPServerTransport;
+	lastSeen: number;
+	openResponses: number;
+}
+
 /**
  * Create and start HTTP server with SSE transport
  */
 async function startHttpServer(config: TransportConfig): Promise<void> {
 	return new Promise((resolve, reject) => {
 		// Session management: track transports by session ID
-		const transports = new Map<string, StreamableHTTPServerTransport>();
+		const sessions = new Map<string, Session>();
+		// Initializations in flight, which count towards the session limit
+		let pendingSessions = 0;
+
+		// A session stays open while any of its requests or streams does
+		const track = (session: Session, res: http.ServerResponse): void => {
+			session.lastSeen = Date.now();
+			if (res.closed) return;
+			session.openResponses++;
+			res.once("close", () => {
+				session.openResponses--;
+				session.lastSeen = Date.now();
+			});
+		};
+
+		const sweep = setInterval(
+			() => {
+				const expired = Date.now() - config.sessionIdleTimeoutMs;
+				for (const [id, session] of sessions) {
+					if (session.openResponses === 0 && session.lastSeen <= expired) {
+						logger.info(`Session expired: ${id.slice(0, 8)}`, "HttpServer");
+						void session.transport.close();
+					}
+				}
+			},
+			Math.min(config.sessionIdleTimeoutMs, 60_000),
+		);
+		sweep.unref();
 
 		const httpServer = http.createServer(async (req, res) => {
 			try {
@@ -282,8 +349,29 @@ async function startHttpServer(config: TransportConfig): Promise<void> {
 					return;
 				}
 
+				const origin = req.headers.origin;
+				if (origin && !config.corsOrigins.includes(origin) && !config.corsOrigins.includes("*")) {
+					sendError(res, 403, -32000, "Forbidden: origin not allowed");
+					return;
+				}
+
+				let body: unknown;
+				if (req.method === "POST") {
+					const text = await readBody(req);
+					if (text === undefined) {
+						sendError(res, 413, -32000, "Payload too large");
+						return;
+					}
+					try {
+						body = JSON.parse(text);
+					} catch {
+						sendError(res, 400, -32700, "Parse error: Invalid JSON");
+						return;
+					}
+				}
+
 				// Wrap response with keep-alive functionality for SSE streams
-				const wrappedRes = wrapResponseWithKeepAlive(res, req);
+				const wrappedRes = wrapResponseWithKeepAlive(res);
 
 				// Get session ID from header if present
 				const sessionId =
@@ -291,16 +379,34 @@ async function startHttpServer(config: TransportConfig): Promise<void> {
 						? req.headers["mcp-session-id"]
 						: undefined;
 
-				let transport: StreamableHTTPServerTransport;
-
 				// Check if this is an existing session
-				if (sessionId && transports.has(sessionId)) {
-					const existingTransport = transports.get(sessionId);
-					if (!existingTransport) {
-						throw new Error(`Transport not found for session: ${sessionId}`);
+				const session = sessionId ? sessions.get(sessionId) : undefined;
+				if (session) {
+					track(session, res);
+					await session.transport.handleRequest(req, wrappedRes, body);
+					return;
+				}
+
+				let reserved = [body].flat().some((message) => isInitializeRequest(message));
+				// The spec's signal for the client to start a new session
+				if (sessionId && !reserved) {
+					sendError(res, 404, -32001, "Session not found");
+					return;
+				}
+
+				if (reserved) {
+					if (sessions.size + pendingSessions >= config.maxSessions) {
+						sendError(res, 503, -32000, "Too many sessions, try again later");
+						return;
 					}
-					transport = existingTransport;
-				} else {
+					pendingSessions++;
+				}
+				const release = (): void => {
+					if (reserved) pendingSessions--;
+					reserved = false;
+				};
+
+				try {
 					// Create a new MCP server instance per session.
 					// A single McpServer instance can only be connected to one transport at a
 					// time — reusing it across connections causes "Already connected to a
@@ -308,24 +414,32 @@ async function startHttpServer(config: TransportConfig): Promise<void> {
 					const sessionServer = createServer();
 
 					// Create new transport for new session (stateful mode)
-					transport = new StreamableHTTPServerTransport({
+					const transport = new StreamableHTTPServerTransport({
 						sessionIdGenerator: () => randomUUID(),
 						onsessioninitialized: (newSessionId: string) => {
-							logger.info(`Session initialized: ${newSessionId}`, "HttpServer");
-							transports.set(newSessionId, transport);
-						},
-						onsessionclosed: (closedSessionId: string) => {
-							logger.info(`Session closed: ${closedSessionId}`, "HttpServer");
-							transports.delete(closedSessionId);
+							logger.info(`Session initialized: ${newSessionId.slice(0, 8)}`, "HttpServer");
+							const created = { transport, lastSeen: Date.now(), openResponses: 0 };
+							sessions.set(newSessionId, created);
+							release();
+							track(created, res);
 						},
 					});
+					// Set before connect(), which chains onto an existing handler
+					transport.onclose = () => {
+						const id = transport.sessionId;
+						if (id && sessions.delete(id)) {
+							logger.info(`Session closed: ${id.slice(0, 8)}`, "HttpServer");
+						}
+					};
 
 					// Connect this session's dedicated server to its transport
 					await sessionServer.connect(transport);
-				}
 
-				// Handle the HTTP request with wrapped response
-				await transport.handleRequest(req, wrappedRes);
+					// Handle the HTTP request with wrapped response
+					await transport.handleRequest(req, wrappedRes, body);
+				} finally {
+					release();
+				}
 			} catch (error) {
 				logger.error(
 					"Error handling HTTP request",

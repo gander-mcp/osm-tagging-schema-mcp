@@ -11,6 +11,36 @@
  * @throws Error if input format is invalid
  */
 export function parseTagInput(input: string | Record<string, unknown>): Record<string, string> {
+	const tags = parseAnyFormat(input);
+	assertWithinLimits(tags);
+	return tags;
+}
+
+const MAX_TAGS = 1000;
+const MAX_LENGTH = 255; // OSM API limit, in Unicode characters
+
+/**
+ * Reject tag collections large enough to block the event loop
+ *
+ * @throws Error if there are too many tags or a key or value is too long
+ */
+export function assertWithinLimits(tags: Record<string, string>): void {
+	const entries = Object.entries(tags);
+	if (entries.length > MAX_TAGS) {
+		throw new Error(`Too many tags: ${entries.length}. The limit is ${MAX_TAGS} tags.`);
+	}
+	for (const [key, value] of entries) {
+		for (const text of [key, value]) {
+			if (text.length > MAX_LENGTH && [...text].length > MAX_LENGTH) {
+				throw new Error(
+					`Tag "${key.slice(0, 50)}" is too long. Keys and values are limited to ${MAX_LENGTH} characters.`,
+				);
+			}
+		}
+	}
+}
+
+function parseAnyFormat(input: string | Record<string, unknown>): Record<string, string> {
 	// Handle object input directly
 	if (typeof input === "object" && input !== null) {
 		return trimAndValidateObject(input);

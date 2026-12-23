@@ -230,4 +230,37 @@ amenity=cafe`;
 			assert.deepStrictEqual(result, { amenity: "cafe" });
 		});
 	});
+
+	describe("Size Limits", () => {
+		const collection = (size: number) =>
+			Object.fromEntries(Array.from({ length: size }, (_, i) => [`k${i}`, "v"]));
+		const formats = {
+			text: (tags: Record<string, string>) =>
+				Object.entries(tags)
+					.map(([k, v]) => `${k}=${v}`)
+					.join("\n"),
+			json: (tags: Record<string, string>) => JSON.stringify(tags),
+			object: (tags: Record<string, string>) => tags,
+		};
+
+		for (const [format, encode] of Object.entries(formats)) {
+			it(`should accept 1000 tags and reject 1001 (${format})`, () => {
+				assert.strictEqual(Object.keys(parseTagInput(encode(collection(1000)))).length, 1000);
+				assert.throws(() => parseTagInput(encode(collection(1001))), { message: /1000 tags/ });
+			});
+
+			it(`should accept 255 characters and reject 256 (${format})`, () => {
+				// astral characters count once, as in the OSM API
+				for (const text of ["x".repeat(255), "😀".repeat(255)]) {
+					assert.doesNotThrow(() => parseTagInput(encode({ [text]: text })));
+					assert.throws(() => parseTagInput(encode({ [`${text}x`]: "v" })), {
+						message: /255 characters/,
+					});
+					assert.throws(() => parseTagInput(encode({ k: `${text}x` })), {
+						message: /255 characters/,
+					});
+				}
+			});
+		}
+	});
 });

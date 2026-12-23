@@ -378,7 +378,7 @@ describe("HTTP Transport Integration Tests", () => {
 			server = http.createServer((req, res) => {
 				if (req.method === "GET" && req.url === "/sse") {
 					// Wrap response with keep-alive functionality (1s interval for testing)
-					const wrappedRes = wrapResponseWithKeepAlive(res, req, testIntervalMs);
+					const wrappedRes = wrapResponseWithKeepAlive(res, testIntervalMs);
 
 					// Simulate event stream setup
 					wrappedRes.writeHead(200, {
@@ -468,7 +468,7 @@ describe("HTTP Transport Integration Tests", () => {
 
 			server = http.createServer((req, res) => {
 				if (req.method === "GET" && req.url === "/sse") {
-					const wrappedRes = wrapResponseWithKeepAlive(res, req, testIntervalMs);
+					const wrappedRes = wrapResponseWithKeepAlive(res, testIntervalMs);
 
 					wrappedRes.writeHead(200, {
 						"Content-Type": "text/event-stream",
