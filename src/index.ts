@@ -387,7 +387,7 @@ async function startHttpServer(config: TransportConfig): Promise<void> {
 					return;
 				}
 
-				let reserved = [body].flat().some(isInitializeRequest);
+				let reserved = [body].flat().some((message) => isInitializeRequest(message));
 				// The spec's signal for the client to start a new session
 				if (sessionId && !reserved) {
 					sendError(res, 404, -32001, "Session not found");
