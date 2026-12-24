@@ -4,10 +4,13 @@
  * Shared utilities for MCP server integration tests
  */
 
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { Client as ClientImpl } from "@modelcontextprotocol/sdk/client/index.js";
-import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createServer } from "../../src/index.ts";
+import {
+  Client as ClientImpl,
+  InMemoryTransport,
+} from "@modelcontextprotocol/client";
+import { createServer } from "../../src/server.ts";
+
+type Client = InstanceType<typeof ClientImpl>;
 
 export type TestServer = ReturnType<typeof createServer>;
 

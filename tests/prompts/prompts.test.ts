@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createServer } from "../../src/index.ts";
 import { prompts } from "../../src/prompts/index.ts";
+import { createServer } from "../../src/server.ts";
 
 /**
  * Tests for MCP prompts functionality

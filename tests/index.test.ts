@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { createServer } from "../src/index.ts";
+import { McpServer } from "@modelcontextprotocol/server";
+import { createServer } from "../src/server.ts";
 
 describe("MCP Server", () => {
   it("should create a server instance", () => {

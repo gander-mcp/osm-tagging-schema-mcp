@@ -3,12 +3,7 @@
   "compilerOptions": {
     "noEmit": false,
     "rootDir": "src",
-    "outDir": "dist",
-    // package.json still exports types for library users
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "removeComments": true
+    "outDir": "dist"
   },
   "include": ["src"]
 }

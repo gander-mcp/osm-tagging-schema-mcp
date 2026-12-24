@@ -4,15 +4,6 @@
   "description": "MCP server for querying and validating OpenStreetMap tags",
   "mcpName": "io.github.gander-mcp/osm-tagging-schema-mcp",
   "type": "module",
-  "main": "dist/index.js",
-  "module": "dist/index.js",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "default": "./dist/index.js"
-    }
-  },
   "bin": {
     "osm-tagging-schema-mcp": "dist/index.js"
   },
@@ -21,14 +12,14 @@
   },
   "scripts": {
     "dev": "node --watch src/index.ts",
-    "dev:http": "TRANSPORT=http node --watch src/index.ts",
+    "dev:http": "node --watch src/index.ts --transport http",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "start": "node dist/index.js",
-    "start:http": "TRANSPORT=http node dist/index.js",
+    "start:http": "node dist/index.js --transport http",
     "test": "node --test \"tests/**/*.test.ts\"",
     "test:unit": "node --test \"tests/tools/**/*.test.ts\" \"tests/utils/**/*.test.ts\" \"tests/prompts/**/*.test.ts\" tests/index.test.ts",
     "test:integration": "node --test \"tests/integration/**/*.test.ts\"",
-    "test:taginfo": "LOG_LEVEL=error node --test tests/taginfo/run.taginfo.ts",
+    "test:taginfo": "node --test tests/taginfo/run.taginfo.ts",
     "test:watch": "node --test --watch \"tests/**/*.test.ts\"",
     "lint": "biome lint .",
     "format": "biome format .",
@@ -66,20 +57,24 @@
     "CHANGELOG.md"
   ],
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.3",
-    "@openstreetmap/id-tagging-schema": "7.4.0"
+    "@hono/node-server": "2.1.13",
+    "@modelcontextprotocol/hono": "2.0.2",
+    "@modelcontextprotocol/server": "2.6.0",
+    "@openstreetmap/id-tagging-schema": "7.4.0",
+    "hono": "4.13.27",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@modelcontextprotocol/client": "2.6.0",
     "@types/node": "26.6.12",
+    "expect": "30.5.2",
     "git-cliff": "2.14.2",
     "lefthook": "2.3.3",
-    "typescript": "7.1.2",
-    "zod": "4.6.7"
+    "typescript": "7.1.2"
   },
   "engines": {
-    "node": "^24.0.0 || ^26.0.0",
-    "npm": "^10.0.0 || ^11.0.0 || ^12.0.0"
+    "node": ">=26"
   },
   "allowScripts": {
     "lefthook": false

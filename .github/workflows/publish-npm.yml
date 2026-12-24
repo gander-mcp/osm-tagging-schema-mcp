@@ -50,29 +50,8 @@ jobs:
       - name: Install Dependencies
         run: npm ci --ignore-scripts
 
-      - name: Generate version.json
-        env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          BUILD_TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          echo "Generating src/version.json with version $RELEASE_VERSION and build timestamp $BUILD_TIMESTAMP"
-          cat > src/version.json <<EOF
-          {
-            "version": "$RELEASE_VERSION",
-            "buildTimestamp": "$BUILD_TIMESTAMP"
-          }
-          EOF
-          echo "✓ Generated src/version.json:"
-          cat src/version.json
-
       - name: Run Tests
         uses: ./.github/actions/run-tests
-
-      - name: Copy version.json to dist/
-        run: |
-          cp src/version.json dist/version.json
-          echo "✓ Copied version.json to dist/"
-          ls -lh dist/version.json
 
       - name: Verify build artifacts
         run: |
@@ -122,16 +101,10 @@ jobs:
             exit 1
           fi
 
-      - name: Create dist tarball for release
-        run: |
-          tar czf dist.tar.gz dist/
-          echo "✓ Created dist.tar.gz ($(du -h dist.tar.gz | cut -f1))"
-
-      - name: Create draft GitHub Release with artifacts
+      - name: Create draft GitHub Release
         uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
         with:
           tag: ${{ steps.version.outputs.tag }}
-          artifacts: dist.tar.gz
           allowUpdates: true
           draft: true
           prerelease: false
@@ -146,9 +119,8 @@ jobs:
             - Install: `npx @gander-mcp/osm-tagging-schema-mcp@${{ steps.version.outputs.version }}`
 
             ### 🐳 Docker Image
-            Docker images built from this release use the same `dist/` artifact as the NPM package:
+            Docker images are built from the tagged source:
             - Pull: `docker pull ghcr.io/gander-mcp/osm-tagging-schema-mcp:${{ steps.version.outputs.version }}`
-            - Build artifact: `dist.tar.gz` (attached to this release)
 
             ### 🔐 Provenance & Security
             This package is released with comprehensive supply chain security:
@@ -186,7 +158,7 @@ jobs:
             1. ✅ Build and test validation
             2. ✅ NPM package staged with provenance (a maintainer approves it with 2FA)
             3. ✅ Git tag created by Publish NPM workflow
-            4. ✅ GitHub release published with artifacts
+            4. ✅ GitHub release published
 
             ### 📝 Changelog
 
@@ -196,15 +168,6 @@ jobs:
         run: npm stage publish --provenance --access public
         # Note: No NODE_AUTH_TOKEN needed - npm uses OIDC authentication automatically
         # Requires: id-token: write permission and npm >= 11.15.0
-
-      - name: Upload dist/ artifact for Docker build
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        # NOTE: SHA pinning required for security. IDE warnings are false positives.
-        with:
-          name: dist-${{ steps.version.outputs.tag }}
-          path: dist/
-          retention-days: 7
-          if-no-files-found: error
 
       - name: Publish GitHub Release
         uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0

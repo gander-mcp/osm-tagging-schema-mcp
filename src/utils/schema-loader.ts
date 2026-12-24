@@ -16,7 +16,6 @@ import type {
   TagIndex,
   Translations,
 } from "../types/index.ts";
-import { logger } from "./logger.ts";
 
 /**
  * Schema loader for OpenStreetMap tagging schema
@@ -68,12 +67,6 @@ export class SchemaLoader {
       // Load schema version first
       const metadata = await this.loadSchemaMetadata();
 
-      // Log schema version
-      logger.info(
-        `Loading OSM tagging schema v${metadata.version}`,
-        "SchemaLoader",
-      );
-
       // Load all schema files in parallel
       const [presets, fields, categories, deprecated, defaults, translations] =
         await Promise.all([
@@ -116,21 +109,10 @@ export class SchemaLoader {
       // Always build index during load (optimized: single pass)
       this.buildIndex();
 
-      logger.info(
-        `Schema v${metadata.version} loaded successfully (${Object.keys(presets).length} presets, ${Object.keys(fields).length} fields)`,
-        "SchemaLoader",
-      );
-
       return this.cache;
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : String(error);
-      logger.error(
-        `Failed to load schema: ${errorMessage}`,
-        "SchemaLoader",
-        error instanceof Error ? error : undefined,
-      );
-
       // Wrap error with descriptive message
       throw new Error(
         `Failed to load schema from ${this.schemaBasePath}: ${errorMessage}`,
@@ -642,8 +624,6 @@ export class SchemaLoader {
         );
       }
     }
-
-    logger.debug("Schema structure validation passed", "SchemaLoader");
   }
 }
 

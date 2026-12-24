@@ -11,7 +11,7 @@
 
 <!-- Dependencies -->
 [![TypeScript](https://img.shields.io/npm/dependency-version/@gander-mcp/osm-tagging-schema-mcp/dev/typescript?logo=typescript&color=3178C6)](https://www.typescriptlang.org/)
-[![MCP SDK](https://img.shields.io/npm/dependency-version/@gander-mcp/osm-tagging-schema-mcp/@modelcontextprotocol/sdk?label=MCP%20SDK&color=orange)](https://modelcontextprotocol.io)
+[![MCP SDK](https://img.shields.io/npm/dependency-version/@gander-mcp/osm-tagging-schema-mcp/@modelcontextprotocol/server?label=MCP%20SDK&color=orange)](https://modelcontextprotocol.io)
 [![OSM Schema](https://img.shields.io/npm/dependency-version/@gander-mcp/osm-tagging-schema-mcp/@openstreetmap/id-tagging-schema?label=OSM%20Schema&color=blue)](https://github.com/openstreetmap/id-tagging-schema)
 
 <!-- Code Quality & Security -->
@@ -40,7 +40,7 @@ Bug reports and ideas: open an [issue](https://github.com/gander-mcp/osm-tagging
 
 ## How it works
 
-The server runs over stdio (default) or HTTP and exposes the tagging schema as MCP tools. Every tool reads the schema data shipped in `@openstreetmap/id-tagging-schema` (presets, fields, deprecated tags, translations) and answers from it deterministically. There is no network access to OSM and no AI inside the server: the AI agent calls the tools and interprets the results.
+Node.js 26 or newer is required. The server runs over stdio (default) or HTTP and exposes the tagging schema as MCP tools. Every tool reads the schema data shipped in `@openstreetmap/id-tagging-schema` (presets, fields, deprecated tags, translations) and answers from it deterministically. There is no network access to OSM and no AI inside the server: the AI agent calls the tools and interprets the results.
 
 Validation checks a tag against the schema: known key, value allowed by the matching field, deprecated key/value with a suggested replacement.
 
@@ -87,40 +87,61 @@ Add the server to Claude Code (stdio):
 claude mcp add --transport stdio osm-tagging-schema -- npx -y @gander-mcp/osm-tagging-schema-mcp
 
 # Docker
-claude mcp add --transport stdio osm-tagging-schema -- docker run -i --rm ghcr.io/gander-mcp/osm-tagging-schema-mcp:latest
+claude mcp add --transport stdio osm-tagging-schema -- docker run -i --rm ghcr.io/gander-mcp/osm-tagging-schema-mcp:latest --transport stdio
 ```
 
 ## HTTP transport
 
-stdio is the default. Set `TRANSPORT=http` to serve over HTTP (streamable, port 3000 in the Docker image):
-
-| Variable       | Default                                            | Meaning                              |
-|----------------|----------------------------------------------------|--------------------------------------|
-| `TRANSPORT`    | `stdio`                                            | `stdio` or `http`                    |
-| `PORT`         | `3000`                                             | HTTP port                            |
-| `HOST`         | `0.0.0.0`                                          | HTTP bind address                    |
-| `CORS_ORIGINS` | `http://localhost:6274,https://mcp.ziziyi.com`     | Comma-separated allowed CORS origins |
-| `MAX_SESSIONS` | `100`                                              | Live session limit (see below)       |
-| `SESSION_IDLE_TIMEOUT_MS` | `1800000` (30 minutes)                  | Idle sessions are closed after this  |
-| `LOG_LEVEL`    | `INFO`                                             | `SILENT`, `ERROR`, `WARN`, `INFO`, `DEBUG` |
+stdio is the default for the package; the Docker image serves HTTP by default. The server is stateless and serves MCP on `/mcp`.
 
 ```bash
-docker run --rm -p 3000:3000 -e TRANSPORT=http ghcr.io/gander-mcp/osm-tagging-schema-mcp:latest
+npx -y @gander-mcp/osm-tagging-schema-mcp --transport http
+docker run --rm -p 127.0.0.1:3000:3000 ghcr.io/gander-mcp/osm-tagging-schema-mcp:latest
 ```
 
-Endpoints: `GET /health` (liveness), `GET /ready` (schema loaded), `GET /version`.
+| Variable | Default | Meaning |
+|---|---|---|
+| `OSM_TAGGING_MCP_HOST` | `127.0.0.1` (`0.0.0.0` in the image) | Bind address |
+| `OSM_TAGGING_MCP_PORT` | `3000` | Port |
+| `OSM_TAGGING_MCP_ALLOWED_HOSTS` | loopback names | Comma-separated host names accepted in `Host` and `Origin` |
+| `OSM_TAGGING_MCP_MAX_CONCURRENT` | `2` | Tool calls running at once |
+| `OSM_TAGGING_MCP_MAX_QUEUE` | `16` | Calls waiting for a free slot |
+| `OSM_TAGGING_MCP_MAX_PER_CLIENT` | `4` | Calls of one client address |
+| `OSM_TAGGING_MCP_IP_INTERVAL_MS` | `0` | Minimum time between calls of one address |
+| `OSM_TAGGING_MCP_TRUST_PROXY` | `0` | Number of proxies that add `X-Forwarded-For` |
 
-The HTTP transport has no authentication. At `MAX_SESSIONS`, a new client replaces the least recently used session that has no open request or stream; it gets 503 only when all sessions have one. The replaced client gets 404 and has to initialize again. JSON-RPC batches get 400. Request bodies above 1 MiB get 413. MCP requests with an `Origin` header get 403 unless the origin is listed in `CORS_ORIGINS` (or the list contains `*`). This includes a browser app served from the same host behind a reverse proxy, so list its origin too. Requests without `Origin` (non-browser clients) are accepted.
+A limit of `0` is off. An invalid value stops the start.
+
+Endpoints: `/mcp`, `GET /health`, and `GET /` with connection instructions. The `Host` check covers `/health` too, so a load balancer or monitoring probe must send an allowed `Host`. The server version is the resource `osm-tagging-schema-mcp://version`.
+
+The HTTP transport has no authentication. A `Host` or `Origin` that is not allowed gets 403, so behind a reverse proxy or on a public name set `OSM_TAGGING_MCP_ALLOWED_HOSTS`. JSON-RPC batches get 400, request bodies above 1 MiB get 413, and a tool result above 2,000,000 characters is returned as an error. The server keeps at most 256 connections, 32 per client address when no proxy is trusted.
+
+Behind a reverse proxy set `OSM_TAGGING_MCP_TRUST_PROXY` to the number of proxies. Without it all clients share the proxy's address, and with it the per-client limits.
 
 ## Migrating to 4.0.0
 
 Breaking changes since 3.13.0:
 
+| Before | Now |
+|---|---|
+| `TRANSPORT=http` | `--transport http` |
+| `HOST`, default `0.0.0.0` | `OSM_TAGGING_MCP_HOST`, default `127.0.0.1` |
+| `PORT` | `OSM_TAGGING_MCP_PORT` |
+| `CORS_ORIGINS` (origins) | `OSM_TAGGING_MCP_ALLOWED_HOSTS` (host names, no scheme) |
+| `MAX_SESSIONS`, `SESSION_IDLE_TIMEOUT_MS` | removed, there are no sessions |
+| `LOG_LEVEL` | removed |
+| MCP on any path | `/mcp` only |
+| `GET /ready`, `GET /version` | `GET /health`, resource `osm-tagging-schema-mcp://version` |
+| Docker image runs stdio | runs HTTP; add `--transport stdio` |
+| Node.js 24 or 26 | Node.js 26 or newer |
+| package can be imported | command line only |
+
+Also:
+
+- CORS headers are no longer sent.
 - Tag input with more than 1000 tags, or with a key or value over 255 characters, is rejected.
-- HTTP: request bodies above 1 MiB get 413.
-- HTTP: MCP requests with an `Origin` not listed in `CORS_ORIGINS` get 403.
-- HTTP: JSON-RPC batches get 400.
-- Maintainers: the Docker publish workflow builds release images only. The `pr` and `edge` builds and the `build_type` and `pr_number` inputs are removed, and the `edge` image is no longer updated.
+- HTTP: request bodies above 1 MiB get 413, JSON-RPC batches get 400.
+- Maintainers: the Docker publish workflow builds release images only, from the tagged source. The `pr` and `edge` builds and the `build_type` and `pr_number` inputs are removed, and the `edge` image is no longer updated.
 
 ## License
 

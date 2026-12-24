@@ -47,6 +47,7 @@ jobs:
               - 'biome.json'
               - 'Dockerfile*'
               - '.dockerignore'
+              - 'docker/**'
               - '.github/workflows/**'
               - '.github/actions/**'
               - 'lefthook.yml'
@@ -65,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [26.15.1, 24]
+        node: [26.15.1]
 
     steps:
       - name: Harden the runner (Audit all outbound calls)
@@ -153,3 +154,35 @@ jobs:
             echo "❌ Tests failed - Passed: $PASSED/$TOTAL, Failed: $FAILED, Skipped: $SKIPPED"
             exit 1
           fi
+
+  test-image:
+    needs: changes
+    if: needs.changes.outputs.code == 'true' || github.event_name == 'workflow_dispatch'
+    name: Docker Image Health
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build image
+        run: docker build -t image-under-test .
+
+      - name: Both transports become healthy
+        run: |
+          docker run -d --name http image-under-test
+          docker run -d -i --name stdio image-under-test --transport stdio
+          for name in http stdio; do
+            for _ in $(seq 30); do
+              status=$(docker inspect -f '{{.State.Status}} {{.State.Health.Status}}' "$name")
+              [ "$status" = "running healthy" ] && break
+              sleep 1
+            done
+            echo "$name: $status"
+            [ "$status" = "running healthy" ] || { docker logs "$name"; exit 1; }
+          done

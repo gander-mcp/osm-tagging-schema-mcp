@@ -170,30 +170,12 @@ jobs:
             type=raw,value=latest,enable=${{ needs.extract-version.outputs.is-latest == 'true' }},priority=1000
             type=raw,value=${{ needs.extract-version.outputs.version-tag }},priority=900
 
-      - name: Download dist/ artifact from GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          GIT_TAG="${{ needs.extract-version.outputs.git-tag }}"
-          echo "📦 Downloading dist.tar.gz from release $GIT_TAG"
-
-          gh release download "$GIT_TAG" \
-            --repo ${{ github.repository }} \
-            --pattern 'dist.tar.gz'
-
-          echo "📂 Extracting dist.tar.gz"
-          tar xzf dist.tar.gz
-
-          echo "✓ dist/ artifact ready ($(du -sh dist | cut -f1))"
-          ls -lh dist/
-
       - name: Build and push Docker image
         id: build-and-push
         uses: docker/build-push-action@ef1fb9688fc3626d0fd5e462f502cbbdc6456feb
         with:
           context: .
           file: Dockerfile
-          target: release
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
