@@ -316,3 +316,33 @@ describe("command line", () => {
     });
   }
 });
+
+// The script reads /proc/1/cmdline, so it runs on Linux only, as in the image.
+describe("container health check", {
+  skip: process.platform !== "linux",
+}, () => {
+  const check = (env: Record<string, string>) =>
+    spawnSync("node", ["docker/healthcheck.mjs"], {
+      env: { ...process.env, ...env },
+      encoding: "utf8",
+      timeout: 5_000,
+    });
+
+  it("takes a blank port as unset, as the server does", () => {
+    // Whatever answers on 3000, or nothing: the value must not make the script throw.
+    const res = check({ OSM_TAGGING_MCP_PORT: " " });
+    assert.notStrictEqual(res.status, null, "the check did not finish");
+    assert.strictEqual(res.stderr, "");
+  });
+
+  it("passes with an unbracketed IPv6 address as the allowed name", async () => {
+    const env = { OSM_TAGGING_MCP_ALLOWED_HOSTS: "::1" };
+    const { child, port } = await start(env);
+    try {
+      const res = check({ ...env, OSM_TAGGING_MCP_PORT: String(port) });
+      assert.strictEqual(res.status, 0, res.stderr);
+    } finally {
+      child.kill();
+    }
+  });
+});

@@ -58,6 +58,14 @@ jobs:
           jq --arg v "$VERSION" '.version = $v | .packages[].version = $v' server.json > "$RUNNER_TEMP/server.json"
           cp "$RUNNER_TEMP/server.json" server.json
           npx git-cliff --unreleased --tag "$TAG" --prepend CHANGELOG.md
+          # The examples pin the version they run.
+          sed -i -E "s#(osm-tagging-schema-mcp)([@:])[0-9]+\.[0-9]+\.[0-9]+#\1\2$VERSION#g" \
+            docs/src/content/docs/usage.md
+          PINNED=$(grep -rhoE 'osm-tagging-schema-mcp[@:][0-9]+\.[0-9]+\.[0-9]+' docs/src/content/docs | sed 's/.*[@:]//' | sort -u)
+          if [ "$PINNED" != "$VERSION" ]; then
+            echo "::error::The docs must pin only $VERSION, found: ${PINNED:-nothing}"
+            exit 1
+          fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
