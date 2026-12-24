@@ -2,7 +2,6 @@
 
 <!-- CI/CD Status -->
 [![Test](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/test.yml?branch=master&label=tests&logo=github-actions)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/test.yml)
-[![Fuzzing](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/fuzz.yml?branch=master&label=fuzzing&logo=github-actions)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/fuzz.yml)
 [![Release](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/publish-npm.yml?branch=master&label=release&logo=github-actions)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/publish-npm.yml)
 [![Docker](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/publish-docker.yml?branch=master&label=docker&logo=docker)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/publish-docker.yml)
 
