@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * **BREAKING:** tag input above 1000 tags, or with a key or value over 255 characters, is rejected
 * **BREAKING (HTTP):** request bodies above 1 MiB get 413
 * **BREAKING (HTTP):** MCP requests with an `Origin` not listed in `CORS_ORIGINS` get 403
+* **BREAKING (HTTP):** JSON-RPC batches get 400
+* **http:** at the session limit, replace the least recently used idle session; 503 only when all are busy
 * **http:** limit live sessions (`MAX_SESSIONS`, default 100) and close idle ones (`SESSION_IDLE_TIMEOUT_MS`, default 30 minutes)
 * **http:** log only the first 8 characters of session IDs
 * **http:** stop the SSE keep-alive timer when the connection closes
