@@ -30,7 +30,8 @@ export async function getTagValues(
 
   if (field) {
     // Use the actual OSM tag key from field.key (e.g., "parking:both" not "parking/side/parking")
-    actualKey = field.key;
+    // A field over several keys, such as `access`, has no key of its own.
+    actualKey = field.key ?? tagKey;
 
     if (field.options && Array.isArray(field.options)) {
       for (const option of field.options) {
