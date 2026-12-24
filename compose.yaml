@@ -1,0 +1,23 @@
+services:
+  # MCP server run from source over Streamable HTTP; needs `npm ci` on the host.
+  mcp:
+    image: node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
+    user: node
+    working_dir: /app
+    command: ["node", "src/index.ts", "--transport", "http"]
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      # Listen on all container interfaces; the host port above stays on loopback.
+      OSM_TAGGING_MCP_HOST: 0.0.0.0
+      # Rejects other Host and Origin names (DNS rebinding).
+      OSM_TAGGING_MCP_ALLOWED_HOSTS: localhost,127.0.0.1
+      # Client limits, 0 means no limit:
+      # OSM_TAGGING_MCP_MAX_CONCURRENT: 2
+      # OSM_TAGGING_MCP_MAX_QUEUE: 16
+      # OSM_TAGGING_MCP_MAX_PER_CLIENT: 4  # per client address
+      # Off unless set:
+      # OSM_TAGGING_MCP_IP_INTERVAL_MS: 2000
+      # OSM_TAGGING_MCP_TRUST_PROXY: 1  # proxies in front; only if they add X-Forwarded-For
+    volumes:
+      - .:/app:ro
