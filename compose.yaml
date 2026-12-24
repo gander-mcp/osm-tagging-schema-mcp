@@ -12,7 +12,7 @@ services:
       OSM_TAGGING_MCP_HOST: 0.0.0.0
       # Rejects other Host and Origin names (DNS rebinding).
       OSM_TAGGING_MCP_ALLOWED_HOSTS: localhost,127.0.0.1
-      # Client limits, 0 means no limit:
+      # Client limits, 0 means no limit (for MAX_QUEUE: no queue):
       # OSM_TAGGING_MCP_MAX_CONCURRENT: 2
       # OSM_TAGGING_MCP_MAX_QUEUE: 16
       # OSM_TAGGING_MCP_MAX_PER_CLIENT: 4  # per client address
