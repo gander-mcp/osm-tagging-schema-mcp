@@ -76,8 +76,9 @@ The `actionlint` job of `workflow.yml` can hang under `act` while it installs
 ## Releasing
 
 1. Run the `Release` workflow and pick `patch`/`minor`/`major`. It opens a PR
-   from `release/X.Y.Z` (version in `package.json` and `server.json`, `CHANGELOG.md`) and starts `Publish` on
-   that branch.
+   from `release/X.Y.Z` (version in `package.json`, `server.json` and the examples of the usage docs,
+   `CHANGELOG.md`) and starts `Publish` on that branch.
+   Every `X.Y.Z` pinned in the docs becomes the new version, so name an old release as `3.x`.
 2. `Publish` tests, builds and stages the package on npm with provenance, as
    `@gander-mcp/osm-tagging-schema-mcp` and `osm-tagging-schema-mcp`.
 3. When it is green, approve both packages with 2FA: `npm stage list`,
