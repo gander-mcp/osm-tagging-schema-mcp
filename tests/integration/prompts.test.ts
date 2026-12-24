@@ -44,6 +44,29 @@ describe("Prompts Integration", () => {
     });
   });
 
+  describe("Argument limits", () => {
+    const cases = [
+      ["validate-osm-feature", "featureType", 255, { tags: "a=b" }],
+      ["validate-osm-feature", "tags", 20_000, { featureType: "shop" }],
+      ["find-preset", "featureDescription", 1000, {}],
+      ["learn-tag", "tagKey", 255, {}],
+      ["improve-tags", "currentTags", 20_000, {}],
+      ["explore-category", "category", 255, {}],
+    ] as const;
+
+    for (const [name, argument, max, others] of cases) {
+      it(`${name} takes ${argument} up to ${max} characters`, async () => {
+        const get = (length: number) =>
+          client.getPrompt({
+            name,
+            arguments: { ...others, [argument]: "x".repeat(length) },
+          });
+        assert.ok((await get(max)).messages.length > 0);
+        await assert.rejects(get(max + 1));
+      });
+    }
+  });
+
   describe("List Prompts", () => {
     it("should list all registered prompts", async () => {
       const result = await client.listPrompts();

@@ -34,6 +34,35 @@ describe("search_tags integration", () => {
     await teardownClientServer(client, server);
   });
 
+  describe("Bounds", () => {
+    const huge = 1_000_000_000;
+    for (const args of [{ limit: huge }, { options: { limit: huge } }]) {
+      it(`returns at most 200 matches for ${JSON.stringify(args)}`, async () => {
+        const response = await client.callTool({
+          name: "search_tags",
+          arguments: { keyword: "", ...args },
+        });
+        const result = JSON.parse(
+          response.content[0]?.text ?? "",
+        ) as SearchTagsResponse;
+        assert.strictEqual(
+          result.keyMatches.length + result.valueMatches.length,
+          200,
+        );
+      });
+    }
+
+    it("rejects a keyword over 255 characters", async () => {
+      const call = (length: number) =>
+        client.callTool({
+          name: "search_tags",
+          arguments: { keyword: "x".repeat(length) },
+        });
+      assert.ok(!(await call(255)).isError);
+      assert.strictEqual((await call(256)).isError, true);
+    });
+  });
+
   describe("Basic Functionality", () => {
     it("should call search_tags tool successfully", async () => {
       const response = await client.callTool({

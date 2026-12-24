@@ -1,9 +1,30 @@
 import { z } from "zod";
 import { requireToolMetadata } from "../metadata.ts";
-import type { OsmToolDefinition } from "../types/index.ts";
+import type { OsmToolDefinition, SchemaData } from "../types/index.ts";
 import { schemaLoader } from "../utils/schema-loader.ts";
 import { limitOption } from "./common-options.ts";
 import type { TagValuesResponse } from "./types.ts";
+
+const indexes = new WeakMap<SchemaData, Map<string, Set<string>>>();
+
+/** Preset values by tag key, built once per loaded schema: search_tags asks for many keys. */
+function presetValues(schema: SchemaData): Map<string, Set<string>> {
+  let index = indexes.get(schema);
+  if (index) return index;
+  index = new Map();
+  for (const preset of Object.values(schema.presets)) {
+    for (const tags of [preset.tags, preset.addTags ?? {}]) {
+      for (const [key, value] of Object.entries(tags)) {
+        // Skip wildcards and complex patterns
+        if (!value || value === "*" || value.includes("|")) continue;
+        const values = index.get(key) ?? new Set<string>();
+        index.set(key, values.add(value));
+      }
+    }
+  }
+  indexes.set(schema, index);
+  return index;
+}
 
 /**
  * Get all possible values for a given tag key with localized names
@@ -42,25 +63,9 @@ export async function getTagValues(
     }
   }
 
-  // Then iterate through all presets to find additional values
-  // Presets use the actual OSM key format (with colon)
-  for (const preset of Object.values(schema.presets)) {
-    // Check if this preset has the tag key
-    if (preset.tags[actualKey]) {
-      const value = preset.tags[actualKey];
-      // Skip wildcards and complex patterns
-      if (value && value !== "*" && !value.includes("|")) {
-        valueKeys.add(value);
-      }
-    }
-
-    // Also check addTags if present
-    if (preset.addTags?.[actualKey]) {
-      const value = preset.addTags[actualKey];
-      if (value && value !== "*" && !value.includes("|")) {
-        valueKeys.add(value);
-      }
-    }
+  // Then add the values that presets use; presets have the actual OSM key format (with colon)
+  for (const value of presetValues(schema).get(actualKey) ?? []) {
+    valueKeys.add(value);
   }
 
   // Get localized key name using tag key deduction (NOT field label!)

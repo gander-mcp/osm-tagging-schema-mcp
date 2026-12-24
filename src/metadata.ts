@@ -125,7 +125,7 @@ export const toolsMetadata: Record<string, ToolMetadata> = {
       },
       options: {
         description:
-          "Options to control search behavior and output: 'limit' restricts the maximum number of results returned.",
+          "Options to control search behavior and output: 'limit' restricts the maximum number of results returned (at most 200).",
         label: "Options",
       },
     },

@@ -6,11 +6,14 @@ import { limitOption } from "./common-options.ts";
 import { getTagValues } from "./get-tag-values.ts";
 import type { KeyMatch, SearchTagsResponse, ValueMatch } from "./types.ts";
 
+/** Each match can carry all values of a key, so an open limit means unbounded work. */
+const MAX_LIMIT = 200;
+
 /**
  * Search for tags by keyword (Phase 8.4 refactored version)
  *
  * @param keyword - Keyword to search for in tag keys and values
- * @param limit - Maximum number of results to return (optional, default: 100)
+ * @param limit - Maximum number of results to return (optional, default: 100, at most 200)
  * @returns Response object with keyMatches and valueMatches
  */
 export async function searchTags(
@@ -27,7 +30,7 @@ export async function searchTags(
   const normalizedKeyword = keyword.toLowerCase();
 
   // Apply limit (default: 100)
-  const effectiveLimit = limit ?? 100;
+  const effectiveLimit = Math.min(limit ?? 100, MAX_LIMIT);
   let totalResults = 0;
 
   // Helper function to check if we've hit the limit
@@ -221,16 +224,19 @@ const SearchTags: OsmToolDefinition<{
       inputSchema: {
         keyword: z
           .string()
+          .max(255)
           .describe(metadata.parameters.keyword?.description ?? ""),
         limit: z
           .number()
           .optional()
           .describe(
-            "(Deprecated: use options.limit instead) Maximum total number of results to return across both keyMatches and valueMatches combined (default: 100). Use lower values for faster responses when you only need a few results.",
+            "(Deprecated: use options.limit instead) Maximum total number of results to return across both keyMatches and valueMatches combined (default: 100, at most 200). Use lower values for faster responses when you only need a few results.",
           ),
         options: z
           .object({
-            limit: limitOption,
+            limit: limitOption.describe(
+              "Maximum number of results to return (default: 100, at most 200).",
+            ),
           })
           .optional()
           .describe(metadata.parameters.options?.description ?? ""),

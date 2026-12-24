@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { EventEmitter } from "node:events";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { BlockList, isIP, isIPv6, type Socket } from "node:net";
 import type { Config } from "./config.ts";
 
@@ -75,6 +76,40 @@ export function capConnections(server: EventEmitter, trustProxy: number): void {
       else open.delete(key);
     });
   });
+}
+
+/**
+ * Close a connection whose response has not ended within the deadline, or that pipelines:
+ * queued replies would pile up in memory while the client reads none of them.
+ */
+export function guardResponses(server: EventEmitter, deadlineMs: number): void {
+  const busy = new WeakSet<Socket>();
+  // Before the app's listener, which may answer at once.
+  server.prependListener(
+    "request",
+    (req: IncomingMessage, res: ServerResponse) => {
+      const { socket } = req;
+      if (busy.has(socket)) {
+        socket.destroy();
+        return;
+      }
+      busy.add(socket);
+      // The socket, not the response: a queued response has none yet.
+      const arm = () => setTimeout(() => socket.destroy(), deadlineMs);
+      let deadline = arm();
+      // Again once the request is in: a slow upload must not eat into the response time.
+      const rearm = () => {
+        clearTimeout(deadline);
+        deadline = arm();
+      };
+      req.once("end", rearm);
+      res.once("close", () => {
+        req.off("end", rearm);
+        clearTimeout(deadline);
+        busy.delete(socket);
+      });
+    },
+  );
 }
 
 /** A call refused by a limit; the message is meant for the caller. */

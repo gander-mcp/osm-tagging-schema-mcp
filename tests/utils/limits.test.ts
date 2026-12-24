@@ -4,6 +4,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { expect } from "expect";
 import {
   capConnections,
+  guardResponses,
   LimitedError,
   Limiter,
   resolveClient,
@@ -438,5 +439,63 @@ describe("capConnections", () => {
     }
     const proxied = setup(1);
     expect(many(100, () => proxied("10.0.0.2")).at(-1)?.destroyed).toBe(false);
+  });
+});
+
+describe("guardResponses", () => {
+  const setup = () => {
+    const server = new EventEmitter();
+    guardResponses(server, 60_000);
+    const socket = { destroyed: false, destroy: () => {} };
+    socket.destroy = () => {
+      socket.destroyed = true;
+    };
+    const request = (req = new EventEmitter()) => {
+      const res = new EventEmitter();
+      server.emit("request", Object.assign(req, { socket }), res);
+      return res;
+    };
+    return { socket, request };
+  };
+
+  it("closes the connection of a response that does not end", (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const { socket, request } = setup();
+    request();
+    t.mock.timers.tick(59_999);
+    expect(socket.destroyed).toBe(false);
+    t.mock.timers.tick(1);
+    expect(socket.destroyed).toBe(true);
+  });
+
+  it("counts the deadline from the end of the request", (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const { socket, request } = setup();
+    const req = new EventEmitter();
+    request(req);
+    t.mock.timers.tick(30_000);
+    req.emit("end");
+    t.mock.timers.tick(59_999);
+    expect(socket.destroyed).toBe(false);
+    t.mock.timers.tick(1);
+    expect(socket.destroyed).toBe(true);
+  });
+
+  it("lets a connection be reused after a response", (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const { socket, request } = setup();
+    request().emit("close");
+    request().emit("close");
+    t.mock.timers.tick(60_000);
+    expect(socket.destroyed).toBe(false);
+  });
+
+  it("closes a connection that pipelines", () => {
+    const { socket, request } = setup();
+    request().emit("close");
+    const open = request();
+    request();
+    expect(socket.destroyed).toBe(true);
+    open.emit("close");
   });
 });
