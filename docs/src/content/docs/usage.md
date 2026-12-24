@@ -236,11 +236,13 @@ Each release publishes `ghcr.io/gander-mcp/osm-tagging-schema-mcp` for `linux/am
 tagged with the version; `latest` is the newest release. The Traefik and nginx
 examples pin a version: to update, change it and run `docker compose up -d`.
 
-To check that an image was built by this repository's workflow:
+To check that an image was built by this repository's release workflow, on
+`main` or a release tag:
 
 ```sh
 gh attestation verify oci://ghcr.io/gander-mcp/osm-tagging-schema-mcp:4.0.0 \
-  --repo gander-mcp/osm-tagging-schema-mcp
+  --repo gander-mcp/osm-tagging-schema-mcp \
+  --cert-identity-regex '^https://github\.com/gander-mcp/osm-tagging-schema-mcp/\.github/workflows/docker\.yml@refs/(heads/main|tags/v[0-9]+\.[0-9]+\.[0-9]+)$'
 ```
 
 Images are also signed with keyless [Sigstore cosign](https://docs.sigstore.dev/).
