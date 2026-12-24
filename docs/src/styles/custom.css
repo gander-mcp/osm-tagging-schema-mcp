@@ -1,0 +1,44 @@
+/*
+ * Both reference tables are name / default / description; on a phone each row stacks.
+ * shortcut: assumes that column order, revisit when a table with other columns appears.
+ */
+@media (max-width: 50em) {
+  .sl-markdown-content table,
+  .sl-markdown-content tbody,
+  .sl-markdown-content tr,
+  .sl-markdown-content td {
+    display: block;
+  }
+
+  /* Hidden visually, still read by screen readers. */
+  .sl-markdown-content thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sl-markdown-content tr {
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+
+  .sl-markdown-content table td {
+    border: 0;
+    padding: 0.125rem 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sl-markdown-content td:nth-child(2)::before {
+    content: "Default: ";
+  }
+}
+
+/* Without this the logo pushes the last letters of the site title off a 320px screen. */
+@media (max-width: 25em) {
+  .site-title {
+    font-size: var(--sl-text-base);
+    gap: 0.5rem;
+  }
+}

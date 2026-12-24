@@ -12,6 +12,7 @@
   },
   "scripts": {
     "dev": "node --watch src/index.ts",
+    "dev:docs": "npm --prefix docs run dev",
     "dev:http": "node --watch src/index.ts --transport http",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "start": "node dist/index.js",

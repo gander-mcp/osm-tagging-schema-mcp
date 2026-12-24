@@ -37,3 +37,6 @@ yarn-error.log*
 # MCP Registry
 .mcpregistry_github_token
 .mcpregistry_registry_token
+
+# Astro cache
+.astro/
