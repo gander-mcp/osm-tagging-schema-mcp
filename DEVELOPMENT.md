@@ -16,6 +16,11 @@ docker compose up      # the HTTP server from source on 127.0.0.1:3000
 
 `lefthook` runs Biome and typecheck on `pre-commit`, tests on `pre-push`.
 
+`tests/fuzz/` holds property tests with `fast-check`: random input on every run,
+as part of `npm test`. Run them alone with `node --test "tests/fuzz/*.test.ts"`.
+A failure prints a `seed` and a `path`; add both to the options of that
+`fc.assert` to replay it.
+
 `npm audit` blocks the `Code` workflow. Set the repository variable
 `ENFORCE_AUDIT` to `0` to only report advisories.
 

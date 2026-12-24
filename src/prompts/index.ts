@@ -31,8 +31,12 @@ export const validateOsmFeature: OsmPromptDefinition = {
       argsSchema: {
         featureType: z
           .string()
+          .max(255)
           .describe(metadata.parameters.featureType?.description ?? ""),
-        tags: z.string().describe(metadata.parameters.tags?.description ?? ""),
+        tags: z
+          .string()
+          .max(20_000)
+          .describe(metadata.parameters.tags?.description ?? ""),
       },
     };
   },
@@ -65,6 +69,7 @@ export const findPreset: OsmPromptDefinition = {
       argsSchema: {
         featureDescription: z
           .string()
+          .max(1000)
           .describe(metadata.parameters.featureDescription?.description ?? ""),
       },
     };
@@ -98,6 +103,7 @@ export const learnTag: OsmPromptDefinition = {
       argsSchema: {
         tagKey: z
           .string()
+          .max(255)
           .describe(metadata.parameters.tagKey?.description ?? ""),
       },
     };
@@ -131,6 +137,7 @@ export const improveTags: OsmPromptDefinition = {
       argsSchema: {
         currentTags: z
           .string()
+          .max(20_000)
           .describe(metadata.parameters.currentTags?.description ?? ""),
       },
     };
@@ -171,6 +178,7 @@ export const exploreCategory: OsmPromptDefinition = {
       argsSchema: {
         category: z
           .string()
+          .max(255)
           .describe(metadata.parameters.category?.description ?? ""),
         geometryType: z
           .enum(geometryEnum)

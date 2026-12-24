@@ -229,6 +229,36 @@ describe("connection and request limits", () => {
     await assertCapped(server.port, 32, lanAddress);
   });
 
+  const get = "GET /health HTTP/1.1\r\nHost: localhost\r\n\r\n";
+
+  it("answers a second request on a kept-alive connection", async () => {
+    const server = await start();
+    child = server.child;
+    const socket = open(server.port);
+    sockets.push(socket);
+    for (const _ of [1, 2]) {
+      socket.write(get);
+      const [chunk] = await once(socket, "data", {
+        signal: AbortSignal.timeout(5000),
+      });
+      assert.match(String(chunk), /^HTTP\/1\.1 200/);
+    }
+  });
+
+  it("closes a connection that pipelines requests", async () => {
+    const server = await start();
+    child = server.child;
+    const socket = open(server.port);
+    sockets.push(socket);
+    let received = "";
+    socket.on("data", (chunk) => {
+      received += chunk;
+    });
+    socket.write(get + get);
+    await once(socket, "close", { signal: AbortSignal.timeout(3000) });
+    assert.ok((received.match(/HTTP\/1\.1 200/g) ?? []).length < 2);
+  });
+
   it("closes a half-sent request after 30 s", async () => {
     const server = await start();
     child = server.child;
@@ -242,6 +272,58 @@ describe("connection and request limits", () => {
 });
 
 describe("client limits", () => {
+  const call = JSON.stringify({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "tools/call",
+    params: { name: "search_tags", arguments: { keyword: "a", limit: 200 } },
+  });
+
+  const post = `POST /mcp HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nAccept: application/json, text/event-stream\r\nContent-Length: ${call.length}\r\n`;
+
+  it("runs no tool call of a pipelined burst", async () => {
+    const { child, port, url } = await start({
+      OSM_TAGGING_MCP_IP_INTERVAL_MS: "60000",
+    });
+    const socket = open(port);
+    socket.write(`${post}\r\n${call}`.repeat(2));
+    await once(socket, "close", { signal: AbortSignal.timeout(5000) });
+    await sleep(200);
+    // A call that had run would have started the interval of this address.
+    const client = await connect(url);
+    const next = await client.callTool({
+      name: "search_tags",
+      arguments: { keyword: "a" },
+    });
+    await client.close();
+    child.kill();
+    assert.ok(!next.isError, JSON.stringify(next.content).slice(0, 200));
+  });
+
+  const burst = "refuses calls of a burst sent on separate connections";
+  it(burst, { timeout: 10_000 }, async () => {
+    const { child, port } = await start({ OSM_TAGGING_MCP_MAX_QUEUE: "0" });
+    // Connect first, let the server accept, then write at once: the calls must meet.
+    const sockets = Array.from({ length: 30 }, () => createConnection(port));
+    await Promise.all(sockets.map((s) => once(s, "connect")));
+    await sleep(200);
+    const request = `${post}Connection: close\r\n\r\n${call}`;
+    const answers = await Promise.all(
+      sockets.map(async (socket) => {
+        let text = "";
+        socket.write(request);
+        // The last chunk of the response; the connection itself stays open.
+        for await (const chunk of socket) {
+          text += chunk;
+          if (text.endsWith("0\r\n\r\n")) break;
+        }
+        return text;
+      }),
+    );
+    child.kill();
+    assert.ok(answers.some((a) => /server is busy|Too many calls/.test(a)));
+  });
+
   it("applies the interval per client address", async () => {
     const { child, url } = await start({
       OSM_TAGGING_MCP_IP_INTERVAL_MS: "60000",

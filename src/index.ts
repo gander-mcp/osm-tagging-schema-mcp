@@ -13,6 +13,7 @@ import { landingPage } from "./landing.ts";
 import {
   capConnections,
   clientAddress,
+  guardResponses,
   Limiter,
   resolveClient,
 } from "./limits.ts";
@@ -87,12 +88,10 @@ async function main() {
     allowedOrigins: allowed,
     maxRequestBodySize: MAX_REQUEST_BODY_BYTES,
   });
-  // A response that never ends, such as to a cancelled call in a batch, would hold its
-  // connection forever.
   app.all(path, (c) => {
-    const { outgoing } = c.env as HttpBindings;
-    const deadline = setTimeout(() => outgoing.destroy(), RESPONSE_DEADLINE_MS);
-    outgoing.once("close", () => clearTimeout(deadline));
+    const { incoming } = c.env as HttpBindings;
+    // Closed for pipelining: its requests still arrive, but nobody can read an answer.
+    if (incoming.socket.destroyed) return c.body(null, 503);
     const client = resolveClient(
       getConnInfo(c).remote.address,
       c.req.header("x-forwarded-for"),
@@ -140,6 +139,7 @@ async function main() {
   );
   server.maxConnections = MAX_CONNECTIONS;
   capConnections(server, limits.trustProxy);
+  guardResponses(server, RESPONSE_DEADLINE_MS);
 }
 
 main().catch((error) => {

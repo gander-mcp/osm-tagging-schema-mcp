@@ -99,7 +99,7 @@ JSON string or `key=value` lines; `json_to_flat` takes only the first two.
 | `get_tag_values` | `tagKey`, `options?` (`limit`) | Values of a key, with names |
 | `json_to_flat` | `tags` | Converts tags to `key=value` lines |
 | `search_presets` | `keyword`, `geometry?`, `limit?` | Finds presets |
-| `search_tags` | `keyword`, `limit?` | Finds keys and values |
+| `search_tags` | `keyword`, `limit?` | Finds keys and values, at most 200 |
 | `suggest_improvements` | `tags`, `options?` (`summary`, `limit`) | Suggests missing tags |
 | `validate_tag` | `key`, `value` | Checks one tag, deprecation included |
 | `validate_tag_collection` | `tags`, `options?` (`summary`, `verbose`) | Checks a set of tags |
@@ -113,6 +113,10 @@ JSON string or `key=value` lines; `json_to_flat` takes only the first two.
 | `improve-tags` | `currentTags` |
 | `learn-tag` | `tagKey` |
 | `validate-osm-feature` | `featureType`, `tags` |
+
+A prompt argument is at most 255 characters long (`featureType`, `tagKey`,
+`category`), 1000 (`featureDescription`) or 20,000 (`tags`, `currentTags`). A
+`search_tags` keyword is at most 255 characters.
 
 ## What works and what doesn't
 
@@ -220,7 +224,9 @@ The server also has fixed limits, for every request:
 - A request not fully received within 30 seconds closes its connection. A tool
   call may take longer than that.
 - A response still open after 60 seconds closes its connection, keep-alive data
-  or not.
+  or not. This holds for every path.
+- HTTP pipelining is not supported: a request sent before the previous response
+  has ended closes the connection. Keep-alive is fine.
 
 The examples serve `https://mcp.example.com/mcp`; replace the name with yours.
 

@@ -1,3 +1,4 @@
+import { setImmediate } from "node:timers/promises";
 import {
   type CallToolResult,
   McpServer,
@@ -52,6 +53,8 @@ export function createServer(limiter?: Limiter, queueTimeoutMs = 0): McpServer {
             queueTimeoutMs,
             ctx.mcpReq.signal,
           );
+          // Handlers never wait for I/O: yield, so that other requests meet a taken slot.
+          if (limiter) await setImmediate();
           return capped(await tool.handler(args, ctx));
         } catch (err) {
           if (err instanceof LimitedError) return toolError(err.message);
