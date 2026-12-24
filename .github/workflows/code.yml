@@ -1,0 +1,84 @@
+name: Code
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, master]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Code Checks
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: "audit"
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.1"
+          package-manager-cache: false
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Verify registry signatures and provenance
+        run: npm audit signatures
+      - name: Check production dependency licenses
+        run: npm sbom --sbom-format cyclonedx --omit dev | node scripts/check-licenses.ts
+      - name: Test
+        run: npm test
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run npm audit (all dependencies, high)
+        id: audit
+        continue-on-error: ${{ vars.ENFORCE_AUDIT == '0' }}
+        run: npm audit --audit-level=high
+      - name: Audit summary
+        if: always()
+        run: |
+          {
+            echo "## Audit summary"
+            echo ""
+            echo "Result: ${{ steps.audit.outcome }}"
+            echo ""
+            echo "\`npm audit\` blocks by default. Set the ENFORCE_AUDIT repository"
+            echo "variable to \`0\` to report advisories without failing the run"
+            echo "(e.g. while triaging an upstream CVE with no fix yet)."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Quality (Biome)
+        run: node_modules/.bin/biome ci .
+      - name: Compile
+        run: npm run build
+      # Releases build the image after merge, too late to find a broken Dockerfile.
+      - name: Build the image
+        run: docker build -t image-under-test .
+      - name: Both transports become healthy
+        run: |
+          docker run -d --name http image-under-test
+          docker run -d -i --name stdio image-under-test --transport stdio
+          for name in http stdio; do
+            for _ in $(seq 30); do
+              status=$(docker inspect -f '{{.State.Status}} {{.State.Health.Status}}' "$name")
+              [ "$status" = "running healthy" ] && break
+              sleep 1
+            done
+            echo "$name: $status"
+            [ "$status" = "running healthy" ] || { docker logs "$name"; exit 1; }
+          done
