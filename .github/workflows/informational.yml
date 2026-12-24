@@ -37,3 +37,7 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Run npm audit (all dependencies, moderate)
         run: npm audit --audit-level=moderate
+      - name: Run npm audit (docs, moderate)
+        if: always()
+        working-directory: docs
+        run: npm audit --audit-level=moderate
