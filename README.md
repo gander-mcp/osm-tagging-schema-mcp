@@ -101,7 +101,7 @@ stdio is the default. Set `TRANSPORT=http` to serve over HTTP (streamable, port 
 | `PORT`         | `3000`                                             | HTTP port                            |
 | `HOST`         | `0.0.0.0`                                          | HTTP bind address                    |
 | `CORS_ORIGINS` | `http://localhost:6274,https://mcp.ziziyi.com`     | Comma-separated allowed CORS origins |
-| `MAX_SESSIONS` | `100`                                              | Live session limit; more get 503     |
+| `MAX_SESSIONS` | `100`                                              | Live session limit (see below)       |
 | `SESSION_IDLE_TIMEOUT_MS` | `1800000` (30 minutes)                  | Idle sessions are closed after this  |
 | `LOG_LEVEL`    | `INFO`                                             | `SILENT`, `ERROR`, `WARN`, `INFO`, `DEBUG` |
 
@@ -111,7 +111,7 @@ docker run --rm -p 3000:3000 -e TRANSPORT=http ghcr.io/gander-mcp/osm-tagging-sc
 
 Endpoints: `GET /health` (liveness), `GET /ready` (schema loaded), `GET /version`.
 
-The HTTP transport has no authentication. Request bodies above 1 MiB get 413. MCP requests with an `Origin` header get 403 unless the origin is listed in `CORS_ORIGINS` (or the list contains `*`). This includes a browser app served from the same host behind a reverse proxy, so list its origin too. Requests without `Origin` (non-browser clients) are accepted.
+The HTTP transport has no authentication. At `MAX_SESSIONS`, a new client replaces the least recently used session that has no open request or stream; it gets 503 only when all sessions have one. The replaced client gets 404 and has to initialize again. JSON-RPC batches get 400. Request bodies above 1 MiB get 413. MCP requests with an `Origin` header get 403 unless the origin is listed in `CORS_ORIGINS` (or the list contains `*`). This includes a browser app served from the same host behind a reverse proxy, so list its origin too. Requests without `Origin` (non-browser clients) are accepted.
 
 ## License
 

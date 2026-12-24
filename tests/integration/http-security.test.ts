@@ -89,13 +89,69 @@ describe("HTTP transport security", () => {
 		}
 	});
 
-	it("should answer 503 at the session limit and keep existing sessions", async () => {
+	it("should evict the least recently used idle session at the limit", async () => {
 		const url = await startServer({ SESSION_IDLE_TIMEOUT_MS: "60000" });
-		const results = await Promise.all([1, 2, 3, 4].map(() => post(url, INITIALIZE)));
-		await Promise.all(results.map((r) => r.text()));
-		assert.deepStrictEqual(results.map((r) => r.status).sort(), [200, 200, 503, 503]);
-		const sessionId = results.find((r) => r.ok)?.headers.get("mcp-session-id") as string;
+		const first = await initialize(url);
+		await sleep(20);
+		const second = await initialize(url);
+		await sleep(20);
+		assert.strictEqual(await ping(url, first), 200); // now `second` is the oldest
+		await sleep(20);
+		const third = await initialize(url);
+		assert.strictEqual(await ping(url, second), 404);
+		assert.strictEqual(await ping(url, first), 200);
+		assert.strictEqual(await ping(url, third), 200);
+	});
+
+	it("should evict nothing for an initialize request that creates no session", async () => {
+		const url = await startServer({ MAX_SESSIONS: "1", SESSION_IDLE_TIMEOUT_MS: "60000" });
+		const sessionId = await initialize(url);
+		const bad = await post(url, INITIALIZE, { Accept: "application/json" });
+		assert.strictEqual(bad.status, 406);
 		assert.strictEqual(await ping(url, sessionId), 200);
+	});
+
+	it("should keep the limit when initializations race for one idle session", async () => {
+		const url = await startServer({ MAX_SESSIONS: "1", SESSION_IDLE_TIMEOUT_MS: "60000" });
+		const ids = [await initialize(url)];
+		const results = await Promise.all([1, 2, 3].map(() => post(url, INITIALIZE)));
+		await Promise.all(results.map((r) => r.text()));
+		for (const r of results) if (r.ok) ids.push(r.headers.get("mcp-session-id") as string);
+		const alive = [];
+		for (const id of ids) if ((await ping(url, id)) === 200) alive.push(id);
+		assert.strictEqual(alive.length, 1);
+	});
+
+	it("should answer 503 when every session holds an open stream", async () => {
+		const url = await startServer({ SESSION_IDLE_TIMEOUT_MS: "60000" });
+		const abort = new AbortController();
+		const busy = [await initialize(url), await initialize(url)];
+		for (const sessionId of busy) {
+			const stream = await fetch(url, {
+				headers: { Accept: "text/event-stream", "mcp-session-id": sessionId },
+				signal: abort.signal,
+			});
+			assert.strictEqual(stream.status, 200);
+		}
+		const rejected = await post(url, INITIALIZE);
+		assert.strictEqual(rejected.status, 503);
+		assert.strictEqual(rejected.headers.get("mcp-session-id"), null);
+		for (const sessionId of busy) assert.strictEqual(await ping(url, sessionId), 200);
+		abort.abort();
+	});
+
+	it("should reject JSON-RPC batches without creating a session", async () => {
+		const url = await startServer();
+		const sessionId = await initialize(url);
+		for (const response of [
+			await post(url, `[${INITIALIZE}]`),
+			await post(url, `[${PING}]`, { "mcp-session-id": sessionId }),
+		]) {
+			assert.strictEqual(response.status, 400);
+			assert.strictEqual(response.headers.get("mcp-session-id"), null);
+			const { error } = (await response.json()) as { error: { code: number } };
+			assert.strictEqual(error.code, -32600);
+		}
 	});
 
 	it("should free the slot on DELETE", async () => {
@@ -105,11 +161,10 @@ describe("HTTP transport security", () => {
 		await initialize(url);
 	});
 
-	it("should expire an idle session and free its slot", async () => {
-		const url = await startServer({ MAX_SESSIONS: "1" });
+	it("should expire an idle session", async () => {
+		const url = await startServer();
 		const sessionId = await initialize(url);
 		await sleep(IDLE_MS * 3);
-		await initialize(url);
 		assert.strictEqual(await ping(url, sessionId), 404);
 	});
 
