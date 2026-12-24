@@ -1,0 +1,82 @@
+name: Workflow
+# Manual run: Actions tab, or `gh workflow run workflow.yml`.
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  actionlint:
+    name: Actionlint
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: "audit"
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        id: actionlint
+        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Actionlint summary"
+            echo ""
+            echo "Result: ${{ steps.actionlint.outcome }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  zizmor:
+    name: Zizmor
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: "audit"
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Run zizmor
+        id: zizmor
+        run: uvx zizmor@1.33.1 .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Zizmor summary"
+            echo ""
+            echo "Result: ${{ steps.zizmor.outcome }}"
+            echo ""
+            echo "All action \`uses:\` are pinned to a commit SHA, so zizmor's"
+            echo "unpinned-uses audit passes. Reintroducing a floating tag"
+            echo "(e.g. \`@v7\`) fails this job."
+          } >> "$GITHUB_STEP_SUMMARY"
