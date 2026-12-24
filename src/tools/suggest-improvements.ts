@@ -338,8 +338,7 @@ const SuggestImprovements: OsmToolDefinition<{
   },
   handler: async ({ tags, options }, _extra) => {
     // Parse tags using the shared parser (handles string, JSON, and object formats)
-    const parsedTags =
-      typeof tags === "string" ? parseTagInput(tags) : parseTagInput(tags);
+    const parsedTags = parseTagInput(tags);
 
     const result = await suggestImprovements(parsedTags, options);
     return {

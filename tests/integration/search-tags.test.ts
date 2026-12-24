@@ -172,42 +172,6 @@ describe("search_tags integration", () => {
           found,
           `Key "${keyMatch.key}" should exist in JSON (fields or presets)`,
         );
-
-        // Verify all values exist in JSON
-        for (const value of keyMatch.values) {
-          let valueFound = false;
-
-          // Check in fields.json
-          for (const field of Object.values(fields)) {
-            if (
-              field.key === keyMatch.key &&
-              field.options &&
-              Array.isArray(field.options)
-            ) {
-              if (field.options.includes(value)) {
-                valueFound = true;
-                break;
-              }
-            }
-          }
-
-          // Check in presets
-          if (!valueFound) {
-            for (const preset of Object.values(presets)) {
-              if (preset.tags?.[keyMatch.key] === value) {
-                valueFound = true;
-                break;
-              }
-              if (preset.addTags?.[keyMatch.key] === value) {
-                valueFound = true;
-                break;
-              }
-            }
-          }
-
-          // Note: Some values might not be in JSON (from other sources)
-          // So we don't assert here, just verify structure
-        }
       }
     });
 
