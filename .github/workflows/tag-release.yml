@@ -5,7 +5,7 @@ name: Tag Release
 # Release, then publish the Docker image. Does nothing while package.json's version is already tagged.
 on:
   push:
-    branches: [main, master]
+    branches: [main]
     paths:
       - package.json
   workflow_dispatch:
