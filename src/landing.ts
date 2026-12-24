@@ -2,7 +2,7 @@ import { html } from "hono/html";
 import { promptsMetadata, toolsMetadata } from "./metadata.ts";
 import { MAX_RESULT_CHARS } from "./server.ts";
 
-const DOCS = "https://github.com/gander-mcp/osm-tagging-schema-mcp#readme";
+const DOCS = "https://gander-mcp.github.io/osm-tagging-schema-mcp/";
 const REPO = "https://github.com/gander-mcp/osm-tagging-schema-mcp";
 
 const FAVICON = [
