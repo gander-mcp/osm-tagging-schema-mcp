@@ -1,19 +1,11 @@
 name: 3. Docker Build and Publish
 
 on:
-  # Manual trigger with build type selection
+  # Manual trigger, release images only
   workflow_dispatch:
     inputs:
-      build_type:
-        description: "Type of build to create"
-        required: true
-        type: choice
-        options:
-          - release
-          - edge
-        default: edge
       version:
-        description: "Release builds only: optional override, e.g. 1.2.3 (default = tag selected in 'Use workflow from')"
+        description: "Optional override, e.g. 1.2.3 (default = tag selected in 'Use workflow from')"
         required: false
         type: string
 
@@ -30,7 +22,6 @@ jobs:
     outputs:
       version-tag: ${{ steps.version.outputs.version-tag }}
       should-build: ${{ steps.version.outputs.should-build }}
-      is-release: ${{ steps.version.outputs.is-release }}
       is-latest: ${{ steps.version.outputs.is-latest }}
       checkout-ref: ${{ steps.version.outputs.checkout-ref }}
       git-tag: ${{ steps.version.outputs.git-tag }}
@@ -54,77 +45,55 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
-          BUILD_TYPE: ${{ inputs.build_type }}
           INPUT_VERSION: ${{ inputs.version }}
           REF_TYPE: ${{ github.ref_type }}
           REF_NAME: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           VERSION_TAG=""
           GIT_TAG=""
           SHOULD_BUILD="false"
-          IS_RELEASE="false"
           IS_LATEST="false"
           CHECKOUT_REF=""
 
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            case "$BUILD_TYPE" in
-              release)
-                # Explicit version wins, otherwise the tag picked in "Use workflow from"
-                if [ -n "$INPUT_VERSION" ]; then
-                  VERSION="$INPUT_VERSION"
-                elif [ "$REF_TYPE" = "tag" ]; then
-                  VERSION="${REF_NAME#v}"
-                else
-                  echo "::error::Release builds need a version: select a tag in 'Use workflow from' or provide the 'version' input."
-                  echo "should-build=false" >> "$GITHUB_OUTPUT"
-                  exit 1
-                fi
-                GIT_TAG="v$VERSION"
+            # Explicit version wins, otherwise the tag picked in "Use workflow from"
+            if [ -n "$INPUT_VERSION" ]; then
+              VERSION="$INPUT_VERSION"
+            elif [ "$REF_TYPE" = "tag" ]; then
+              VERSION="${REF_NAME#v}"
+            else
+              echo "::error::A version is needed: select a tag in 'Use workflow from' or provide the 'version' input."
+              echo "should-build=false" >> "$GITHUB_OUTPUT"
+              exit 1
+            fi
+            GIT_TAG="v$VERSION"
 
-                # Validate version format
-                if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-                  echo "::error::Invalid version format: '$VERSION'. Expected semantic version (e.g., 1.2.3)"
-                  echo "should-build=false" >> "$GITHUB_OUTPUT"
-                  exit 1
-                fi
+            # Validate version format
+            if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::Invalid version format: '$VERSION'. Expected semantic version (e.g., 1.2.3)"
+              echo "should-build=false" >> "$GITHUB_OUTPUT"
+              exit 1
+            fi
 
-                # Check if release exists
-                if ! gh release view "$GIT_TAG" --repo "$REPO" > /dev/null 2>&1; then
-                  echo "::error::Release $GIT_TAG does not exist. Create release first via the Publish NPM workflow."
-                  echo "should-build=false" >> "$GITHUB_OUTPUT"
-                  exit 1
-                fi
+            # Check if release exists
+            if ! gh release view "$GIT_TAG" --repo "$REPO" > /dev/null 2>&1; then
+              echo "::error::Release $GIT_TAG does not exist. Create release first via the Publish NPM workflow."
+              echo "should-build=false" >> "$GITHUB_OUTPUT"
+              exit 1
+            fi
 
-                # Only the newest published release may move the 'latest' image tag
-                LATEST_TAG=$(gh release view --repo "$REPO" --json tagName --jq .tagName)
-                if [ "$LATEST_TAG" = "$GIT_TAG" ]; then
-                  IS_LATEST="true"
-                fi
+            # Only the newest published release may move the 'latest' image tag
+            LATEST_TAG=$(gh release view --repo "$REPO" --json tagName --jq .tagName)
+            if [ "$LATEST_TAG" = "$GIT_TAG" ]; then
+              IS_LATEST="true"
+            fi
 
-                # Strip 'v' prefix for Docker tags (v3.6.0 -> 3.6.0)
-                VERSION_TAG="${GIT_TAG#v}"
-                IS_RELEASE="true"
-                SHOULD_BUILD="true"
-                CHECKOUT_REF="refs/tags/$GIT_TAG"
-                echo "✅ Manual Docker build for version: $VERSION_TAG (git tag: $GIT_TAG, latest: $IS_LATEST)"
-                ;;
-
-              edge)
-                VERSION_TAG="edge"
-                IS_RELEASE="false"
-                SHOULD_BUILD="true"
-                CHECKOUT_REF="refs/heads/$DEFAULT_BRANCH"
-                echo "✅ Edge build from $DEFAULT_BRANCH branch"
-                ;;
-
-              *)
-                echo "::error::Unknown build type: $BUILD_TYPE"
-                SHOULD_BUILD="false"
-                ;;
-            esac
-
+            # Strip 'v' prefix for Docker tags (v3.6.0 -> 3.6.0)
+            VERSION_TAG="${GIT_TAG#v}"
+            SHOULD_BUILD="true"
+            CHECKOUT_REF="refs/tags/$GIT_TAG"
+            echo "✅ Manual Docker build for version: $VERSION_TAG (git tag: $GIT_TAG, latest: $IS_LATEST)"
           else
             echo "::warning::Unknown trigger, skipping build"
             SHOULD_BUILD="false"
@@ -133,7 +102,6 @@ jobs:
           {
             echo "version-tag=$VERSION_TAG"
             echo "git-tag=$GIT_TAG"
-            echo "is-release=$IS_RELEASE"
             echo "is-latest=$IS_LATEST"
             echo "should-build=$SHOULD_BUILD"
             echo "checkout-ref=$CHECKOUT_REF"
@@ -199,12 +167,10 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
-            type=raw,value=latest,enable=${{ needs.extract-version.outputs.is-release == 'true' && needs.extract-version.outputs.is-latest == 'true' }},priority=1000
-            type=raw,value=${{ needs.extract-version.outputs.version-tag }},enable=${{ needs.extract-version.outputs.is-release == 'true' }},priority=900
-            type=edge,enable=${{ needs.extract-version.outputs.version-tag == 'edge' }},priority=800
+            type=raw,value=latest,enable=${{ needs.extract-version.outputs.is-latest == 'true' }},priority=1000
+            type=raw,value=${{ needs.extract-version.outputs.version-tag }},priority=900
 
-      - name: Download dist/ artifact from GitHub Release (release builds only)
-        if: needs.extract-version.outputs.is-release == 'true'
+      - name: Download dist/ artifact from GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -221,23 +187,8 @@ jobs:
           echo "✓ dist/ artifact ready ($(du -sh dist | cut -f1))"
           ls -lh dist/
 
-      - name: Set up Node.js (non-release builds)
-        if: needs.extract-version.outputs.is-release == 'false'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "26.15.1"
-
-      - name: Install dependencies (non-release builds)
-        if: needs.extract-version.outputs.is-release == 'false'
-        run: npm ci
-
-      - name: Build (non-release builds)
-        if: needs.extract-version.outputs.is-release == 'false'
-        run: npm run build
-
-      - name: Build and push Docker image (release builds with artifact)
-        if: needs.extract-version.outputs.is-release == 'true'
-        id: build-and-push-release
+      - name: Build and push Docker image
+        id: build-and-push
         uses: docker/build-push-action@ef1fb9688fc3626d0fd5e462f502cbbdc6456feb
         with:
           context: .
@@ -246,32 +197,20 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          platforms: linux/amd64
-
-      - name: Build and push Docker image (development builds from source)
-        if: needs.extract-version.outputs.is-release == 'false'
-        id: build-and-push-dev
-        uses: docker/build-push-action@ef1fb9688fc3626d0fd5e462f502cbbdc6456feb
-        with:
-          context: .
-          file: Dockerfile
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
           platforms: linux/amd64
 
       - name: Set digest output
         id: digest
-        run: |
-          if [ "${{ needs.extract-version.outputs.is-release }}" = "true" ]; then
-            echo "digest=${{ steps.build-and-push-release.outputs.digest }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "digest=${{ steps.build-and-push-dev.outputs.digest }}" >> "$GITHUB_OUTPUT"
-          fi
+        run: echo "digest=${{ steps.build-and-push.outputs.digest }}" >> "$GITHUB_OUTPUT"
+
+      - name: Attest image build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          subject-digest: ${{ steps.digest.outputs.digest }}
+          push-to-registry: true
+          # A storage record would need the extra artifact-metadata permission
+          create-storage-record: false
 
       - name: Image digest
         run: echo "Image pushed with digest ${{ steps.digest.outputs.digest }}"
@@ -310,7 +249,6 @@ jobs:
         if: always()
         env:
           VERSION_TAG: ${{ needs.extract-version.outputs.version-tag }}
-          IS_RELEASE: ${{ needs.extract-version.outputs.is-release }}
           CHECKOUT_REF: ${{ needs.extract-version.outputs.checkout-ref }}
           COMMIT_SHA: ${{ steps.build-info.outputs.commit-sha }}
           COMMIT_SHORT: ${{ steps.build-info.outputs.commit-short }}
@@ -320,15 +258,6 @@ jobs:
           DIGEST: ${{ steps.digest.outputs.digest }}
         run: |
 
-          # Determine build type label
-          if [ "$IS_RELEASE" = "true" ]; then
-            BUILD_TYPE="🚀 Release"
-          elif [ "$VERSION_TAG" = "edge" ]; then
-            BUILD_TYPE="🔧 Edge (Development)"
-          else
-            BUILD_TYPE="❓ Unknown"
-          fi
-
           cat >> "$GITHUB_STEP_SUMMARY" << EOF
           ## 🐳 Docker Build Summary
 
@@ -336,7 +265,6 @@ jobs:
 
           | Property | Value |
           |------------|-------|
-          | **Build Type** | $BUILD_TYPE |
           | **Version Tag** | \`$VERSION_TAG\` |
           | **Package Version** | \`$PACKAGE_VERSION\` |
 

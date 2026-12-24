@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * **BREAKING (maintainers):** the Docker publish workflow no longer builds pull requests; the `pr` build type and the `pr_number` input are removed
 * the image build job no longer persists git credentials
+* **BREAKING (maintainers):** the Docker publish workflow builds release images only; the `edge` build and the `build_type` input are removed, and the `edge` image is no longer updated
+* publishing workflows run no dependency lifecycle scripts and use no build cache
+* released images get a build provenance attestation
 * **BREAKING:** tag input above 1000 tags, or with a key or value over 255 characters, is rejected
 * **BREAKING (HTTP):** request bodies above 1 MiB get 413
 * **BREAKING (HTTP):** MCP requests with an `Origin` not listed in `CORS_ORIGINS` get 403
