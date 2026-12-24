@@ -43,3 +43,7 @@ yarn-error.log*
 
 # ck search index
 .ck/
+
+# Local working files
+CLAUDE.local.md
+openspec/
