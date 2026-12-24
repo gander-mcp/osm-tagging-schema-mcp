@@ -501,4 +501,4 @@ Also:
 - CORS headers are no longer sent.
 - Tag input with more than 1000 tags, or with a key or value over 255 characters, is rejected.
 - HTTP: request bodies above 1 MiB get 413, JSON-RPC batches get 400.
-- Maintainers: releases start with the `Release` workflow and finish when its pull request is merged with a merge commit; `Preview` builds a pre-release. Images are built from the source, so there is no `dist.tar.gz` and no `edge` tag.
+- Maintainers: releases start with the `Release` workflow and finish when its pull request is merged with a merge commit; `Preview` builds a pre-release: the Docker image by default, the npm package or both with its `target` input. Images are built from the source, so there is no `dist.tar.gz` and no `edge` tag.
