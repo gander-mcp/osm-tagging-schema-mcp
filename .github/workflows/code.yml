@@ -63,7 +63,7 @@ jobs:
             echo "(e.g. while triaging an upstream CVE with no fix yet)."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Quality (Biome)
-        run: npx biome ci .
+        run: node_modules/.bin/biome ci .
       - name: Compile
         run: npm run build
       # Releases build the image after merge, too late to find a broken Dockerfile.

@@ -65,7 +65,7 @@ jobs:
           enable-cache: false
       - name: Run zizmor
         id: zizmor
-        run: uvx zizmor@1.33.1 .
+        run: uvx --no-build zizmor@1.33.1 .
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Summary
