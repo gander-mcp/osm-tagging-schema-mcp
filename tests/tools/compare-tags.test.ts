@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { compareTags } from "../../src/tools/compare-tags.js";
+import { compareTags } from "../../src/tools/compare-tags.ts";
 
 describe("compareTags", () => {
 	describe("Basic Functionality", () => {
@@ -227,9 +227,9 @@ describe("compareTags", () => {
 			const result = await compareTags(oldTags, newTags);
 
 			assert.ok(result);
-			assert.strictEqual(result.changes[0].key, "apple");
-			assert.strictEqual(result.changes[1].key, "middle");
-			assert.strictEqual(result.changes[2].key, "zebra");
+			assert.strictEqual(result.changes[0]!.key, "apple");
+			assert.strictEqual(result.changes[1]!.key, "middle");
+			assert.strictEqual(result.changes[2]!.key, "zebra");
 		});
 	});
 
@@ -323,7 +323,7 @@ describe("compareTags", () => {
 
 			assert.ok(result);
 			assert.strictEqual(result.statistics.modified, 1);
-			assert.strictEqual(result.changes[0].key, "addr:street");
+			assert.strictEqual(result.changes[0]!.key, "addr:street");
 		});
 
 		it("should handle numeric-looking values as strings", async () => {
@@ -334,8 +334,8 @@ describe("compareTags", () => {
 
 			assert.ok(result);
 			assert.strictEqual(result.statistics.modified, 1);
-			assert.strictEqual(result.changes[0].oldValue, "50");
-			assert.strictEqual(result.changes[0].newValue, "100");
+			assert.strictEqual(result.changes[0]!.oldValue, "50");
+			assert.strictEqual(result.changes[0]!.newValue, "100");
 		});
 	});
 });

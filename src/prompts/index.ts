@@ -1,6 +1,6 @@
 import type { PromptMessage } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { requirePromptMetadata } from "../metadata.js";
+import { requirePromptMetadata } from "../metadata.ts";
 
 /**
  * Prompt definition interface matching OsmToolDefinition pattern

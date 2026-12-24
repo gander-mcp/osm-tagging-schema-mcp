@@ -13,8 +13,8 @@ import type {
 	SchemaMetadata,
 	TagIndex,
 	Translations,
-} from "../types";
-import { logger } from "./logger.js";
+} from "../types/index.ts";
+import { logger } from "./logger.ts";
 
 /**
  * Schema loader for OpenStreetMap tagging schema

@@ -7,9 +7,16 @@
 import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { Client as ClientImpl } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { createServer } from "../../src/index.js";
+import { createServer } from "../../src/index.ts";
 
 export type TestServer = ReturnType<typeof createServer>;
+
+/** The SDK types tool results as a union; every tool here returns text content. */
+export type TestClient = Omit<Client, "callTool"> & {
+	callTool(
+		...args: Parameters<Client["callTool"]>
+	): Promise<{ content: { type: string; text: string }[]; isError?: boolean }>;
+};
 
 /**
  * Set up client-server connection for integration tests
@@ -17,7 +24,7 @@ export type TestServer = ReturnType<typeof createServer>;
  * @returns Object containing connected client and server instances
  */
 export async function setupClientServer(): Promise<{
-	client: Client;
+	client: TestClient;
 	server: TestServer;
 }> {
 	// Create server instance
@@ -42,7 +49,7 @@ export async function setupClientServer(): Promise<{
 
 	await client.connect(clientTransport);
 
-	return { client, server };
+	return { client: client as unknown as TestClient, server };
 }
 
 /**
@@ -51,7 +58,7 @@ export async function setupClientServer(): Promise<{
  * @param client - Client instance to close
  * @param server - Server instance to close
  */
-export async function teardownClientServer(client: Client, server: TestServer): Promise<void> {
+export async function teardownClientServer(client: TestClient, server: TestServer): Promise<void> {
 	await client.close();
 	await server.close();
 }

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { prompts } from "../../src/prompts/index.js";
-import { setupClientServer, type TestServer, teardownClientServer } from "./helpers.js";
+import { prompts } from "../../src/prompts/index.ts";
+import type { TestClient } from "./helpers.ts";
+import { setupClientServer, type TestServer, teardownClientServer } from "./helpers.ts";
 
 /**
  * Integration tests for MCP prompts
@@ -15,7 +15,7 @@ import { setupClientServer, type TestServer, teardownClientServer } from "./help
  */
 
 describe("Prompts Integration", () => {
-	let client: Client;
+	let client: TestClient;
 	let server: TestServer;
 
 	beforeEach(async () => {
@@ -93,8 +93,8 @@ describe("Prompts Integration", () => {
 			assert.ok(result.messages.length > 0, "Should have at least one message");
 
 			const message = result.messages[0];
-			assert.equal(message.role, "user", "Message should have user role");
-			assert.ok(message.content.type === "text", "Message content should be text type");
+			assert.equal(message!.role, "user", "Message should have user role");
+			assert.ok(message!.content.type === "text", "Message content should be text type");
 		});
 
 		it("should return prompt messages for find-preset", async () => {
@@ -119,7 +119,7 @@ describe("Prompts Integration", () => {
 
 			assert.ok(result.messages, "Should return messages");
 
-			const text = (result.messages[0].content as { text: string }).text.toLowerCase();
+			const text = (result.messages[0]!.content as { text: string }).text.toLowerCase();
 			assert.ok(text.includes("amenity"), "Message should include the tag key");
 		});
 
@@ -144,7 +144,7 @@ describe("Prompts Integration", () => {
 
 			assert.ok(result.messages, "Should return messages");
 
-			const text = (result.messages[0].content as { text: string }).text.toLowerCase();
+			const text = (result.messages[0]!.content as { text: string }).text.toLowerCase();
 			assert.ok(text.includes("amenity"), "Message should include the category");
 		});
 	});
@@ -159,7 +159,7 @@ describe("Prompts Integration", () => {
 				},
 			});
 
-			const text = (result.messages[0].content as { text: string }).text;
+			const text = (result.messages[0]!.content as { text: string }).text;
 
 			// Should mention actual tool names
 			assert.ok(

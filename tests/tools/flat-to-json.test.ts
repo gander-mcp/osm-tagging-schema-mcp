@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { flatToJson } from "../../src/tools/flat-to-json.js";
+import { flatToJson } from "../../src/tools/flat-to-json.ts";
 
 describe("flatToJson", () => {
 	describe("Basic Functionality", () => {

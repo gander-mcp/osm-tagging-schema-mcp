@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { requireToolMetadata } from "../metadata.js";
-import type { OsmToolDefinition } from "../types/index.js";
-import { schemaLoader } from "../utils/schema-loader.js";
-import { limitOption } from "./common-options.js";
-import type { TagValuesResponse } from "./types.js";
+import { requireToolMetadata } from "../metadata.ts";
+import type { OsmToolDefinition } from "../types/index.ts";
+import { schemaLoader } from "../utils/schema-loader.ts";
+import { limitOption } from "./common-options.ts";
+import type { TagValuesResponse } from "./types.ts";
 
 /**
  * Get all possible values for a given tag key with localized names

@@ -14,12 +14,12 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { after, before, describe, it } from "node:test";
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import type { TestClient as Client } from "../integration/helpers.ts";
 import {
 	setupClientServer,
 	type TestServer,
 	teardownClientServer,
-} from "../integration/helpers.js";
+} from "../integration/helpers.ts";
 
 const FIXTURES = new URL("../fixtures/taginfo/", import.meta.url);
 const META_FIELDS = ["invalid", "kind", "original", "count", "valuesAll"]; // fixture-only, not tool arguments
@@ -98,7 +98,7 @@ describe(`taginfo snapshot ${snapshot ?? "(none)"}`, {
 		({ client, server } = await setupClientServer());
 	});
 	after(async () => {
-		await teardownClientServer(client, server);
+		await teardownClientServer(client!, server);
 		if (dir) {
 			writeFileSync(
 				new URL("report.json", dir),

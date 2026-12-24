@@ -5,7 +5,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, it } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
-import { wrapResponseWithKeepAlive } from "../../src/index.js";
+import { wrapResponseWithKeepAlive } from "../../src/index.ts";
 
 const IDLE_MS = 500;
 let child: ChildProcess | undefined;
@@ -22,7 +22,7 @@ async function freePort(): Promise<number> {
 async function startServer(env: Record<string, string> = {}): Promise<string> {
 	const port = await freePort();
 	logs = "";
-	child = spawn(process.execPath, ["--import", "tsx", "src/index.ts"], {
+	child = spawn(process.execPath, ["src/index.ts"], {
 		env: {
 			...process.env,
 			TRANSPORT: "http",

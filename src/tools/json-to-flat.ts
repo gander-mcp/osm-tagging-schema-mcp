@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { requireToolMetadata } from "../metadata.js";
-import type { OsmToolDefinition } from "../types/index.js";
-import { assertWithinLimits } from "../utils/tag-parser.js";
+import { requireToolMetadata } from "../metadata.ts";
+import type { OsmToolDefinition } from "../types/index.ts";
+import { assertWithinLimits } from "../utils/tag-parser.ts";
 
 /**
  * Convert OSM tags from JSON format to flat text format (key=value per line)

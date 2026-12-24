@@ -1,10 +1,13 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import presets from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
+import presetsJson from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
 import translations from "@openstreetmap/id-tagging-schema/dist/translations/en.json" with {
 	type: "json",
 };
 import { searchPresets } from "../../src/tools/search-presets.ts";
+import type { Preset } from "../../src/types/index.ts";
+
+const presets = presetsJson as unknown as Record<string, Preset>;
 
 describe("search_presets", () => {
 	describe("Basic Functionality", () => {
@@ -254,12 +257,12 @@ describe("search_presets", () => {
 					assert.ok(result, `Should find preset ${presetId}`);
 					assert.deepStrictEqual(
 						result.tags,
-						presets[presetId].tags,
+						presets[presetId]!.tags,
 						`Tags for ${presetId} should match JSON`,
 					);
 					assert.deepStrictEqual(
 						result.geometry,
-						presets[presetId].geometry,
+						presets[presetId]!.geometry,
 						`Geometry for ${presetId} should match JSON`,
 					);
 				} else {

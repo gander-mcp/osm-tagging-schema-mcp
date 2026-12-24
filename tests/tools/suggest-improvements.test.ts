@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import presets from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
-import { suggestImprovements } from "../../src/tools/suggest-improvements.js";
+import presetsJson from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
+import { suggestImprovements } from "../../src/tools/suggest-improvements.ts";
+import type { Preset } from "../../src/types/index.ts";
+
+const presets = presetsJson as unknown as Record<string, Preset>;
 
 describe("suggestImprovements", () => {
 	describe("Basic Functionality", () => {
@@ -57,15 +60,15 @@ describe("suggestImprovements", () => {
 			const preset = Object.values(presets)[0];
 			const tags: Record<string, string> = {};
 
-			if (preset.tags) {
-				for (const [k, v] of Object.entries(preset.tags)) {
+			if (preset!.tags) {
+				for (const [k, v] of Object.entries(preset!.tags)) {
 					if (typeof v === "string" && v !== "*") {
 						tags[k] = v;
 					}
 				}
 			}
-			if (preset.addTags) {
-				for (const [k, v] of Object.entries(preset.addTags)) {
+			if (preset!.addTags) {
+				for (const [k, v] of Object.entries(preset!.addTags)) {
 					if (typeof v === "string" && v !== "*") {
 						tags[k] = v;
 					}

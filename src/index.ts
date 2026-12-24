@@ -8,11 +8,11 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { isInitializeRequest } from "@modelcontextprotocol/sdk/types.js";
-import { prompts } from "./prompts/index.js";
-import { tools } from "./tools/index.js";
-import { logger } from "./utils/logger.js";
-import { schemaLoader } from "./utils/schema-loader.js";
-import { formatVersionInfo, getVersionInfo } from "./version.js";
+import { prompts } from "./prompts/index.ts";
+import { tools } from "./tools/index.ts";
+import { logger } from "./utils/logger.ts";
+import { schemaLoader } from "./utils/schema-loader.ts";
+import { formatVersionInfo, getVersionInfo } from "./version.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, "../package.json"), "utf-8"));

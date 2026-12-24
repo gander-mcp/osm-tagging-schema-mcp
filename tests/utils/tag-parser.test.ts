@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import { parseTagInput } from "../../src/utils/tag-parser.js";
+import { parseTagInput } from "../../src/utils/tag-parser.ts";
 
 describe("parseTagInput", () => {
 	describe("Text Format Parsing", () => {

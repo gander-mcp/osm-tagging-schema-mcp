@@ -16,30 +16,27 @@
 	"bin": {
 		"osm-tagging-schema-mcp": "dist/index.js"
 	},
+	"publishConfig": {
+		"access": "public"
+	},
 	"scripts": {
-		"dev": "tsx --watch src/index.ts",
-		"dev:http": "TRANSPORT=http tsx --watch src/index.ts",
-		"build": "tsc",
+		"dev": "node --watch src/index.ts",
+		"dev:http": "TRANSPORT=http node --watch src/index.ts",
+		"build": "rm -rf dist && tsc -p tsconfig.build.json",
 		"start": "node dist/index.js",
 		"start:http": "TRANSPORT=http node dist/index.js",
-		"test": "node --import tsx --test tests/**/*.test.ts",
-		"test:unit": "node --import tsx --test tests/tools/**/*.test.ts tests/utils/**/*.test.ts tests/prompts/**/*.test.ts tests/index.test.ts",
-		"test:integration": "node --import tsx --test tests/integration/**/*.test.ts",
-		"test:taginfo": "LOG_LEVEL=error node --import tsx --test tests/taginfo/run.taginfo.ts",
-		"test:watch": "node --import tsx --test --watch tests/**/*.test.ts",
-		"test:coverage": "c8 --reporter=text --reporter=lcov --reporter=html npm run test",
-		"test:coverage:unit": "c8 --reporter=text --reporter=lcov --reporter=html npm run test:unit",
-		"test:coverage:integration": "c8 --reporter=text --reporter=lcov --reporter=html npm run test:integration",
+		"test": "node --test \"tests/**/*.test.ts\"",
+		"test:unit": "node --test \"tests/tools/**/*.test.ts\" \"tests/utils/**/*.test.ts\" \"tests/prompts/**/*.test.ts\" tests/index.test.ts",
+		"test:integration": "node --test \"tests/integration/**/*.test.ts\"",
+		"test:taginfo": "LOG_LEVEL=error node --test tests/taginfo/run.taginfo.ts",
+		"test:watch": "node --test --watch \"tests/**/*.test.ts\"",
 		"lint": "biome lint .",
-		"lint:fix": "biome lint --write .",
 		"format": "biome format .",
-		"format:fix": "biome format --write .",
-		"check": "biome check .",
-		"check:fix": "biome check --write .",
-		"check:fix:unsafe": "biome check --write --unsafe .",
+		"check": "npm run typecheck && npm run lint && npm test",
 		"typecheck": "tsc --noEmit",
 		"prepare": "lefthook install",
-		"prepublishOnly": "npm run build"
+		"prepublishOnly": "npm run build",
+		"fix": "biome check --write ."
 	},
 	"keywords": [
 		"mcp",
@@ -52,6 +49,7 @@
 	],
 	"author": {
 		"name": "Adam Gąsowski",
+		"email": "gander-mcp@gander.tools",
 		"url": "https://github.com/gander"
 	},
 	"license": "GPL-3.0",
@@ -64,28 +62,26 @@
 	},
 	"homepage": "https://github.com/gander-mcp/osm-tagging-schema-mcp#readme",
 	"files": [
-		"dist/**/*",
-		"LICENSE",
-		"README.md",
-		"CHANGELOG.md",
-		"SECURITY.md"
+		"dist",
+		"CHANGELOG.md"
 	],
 	"dependencies": {
-		"@modelcontextprotocol/sdk": "~1.32.3",
-		"@openstreetmap/id-tagging-schema": "~7.4.0"
+		"@modelcontextprotocol/sdk": "1.32.3",
+		"@openstreetmap/id-tagging-schema": "7.4.0"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "~2.6.11",
-		"@types/node": "~26.6.12",
-		"c8": "~12.0.0",
-		"git-cliff": "~2.14.2",
-		"lefthook": "~2.3.3",
-		"tsx": "~4.23.16",
-		"typescript": "~7.1.2",
-		"zod": "~4.6.7"
+		"@biomejs/biome": "2.6.11",
+		"@types/node": "26.6.12",
+		"git-cliff": "2.14.2",
+		"lefthook": "2.3.3",
+		"typescript": "7.1.2",
+		"zod": "4.6.7"
 	},
 	"engines": {
 		"node": "^24.0.0 || ^26.0.0",
 		"npm": "^10.0.0 || ^11.0.0 || ^12.0.0"
+	},
+	"allowScripts": {
+		"lefthook": false
 	}
 }

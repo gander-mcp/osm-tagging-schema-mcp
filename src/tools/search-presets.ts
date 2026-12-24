@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { requireToolMetadata } from "../metadata.js";
-import type { GeometryType, OsmToolDefinition } from "../types/index.js";
-import { schemaLoader } from "../utils/schema-loader.js";
-import { limitOption } from "./common-options.js";
-import type { PresetSearchResult, TagDetailed } from "./types.js";
+import { requireToolMetadata } from "../metadata.ts";
+import type { GeometryType, OsmToolDefinition } from "../types/index.ts";
+import { schemaLoader } from "../utils/schema-loader.ts";
+import { limitOption } from "./common-options.ts";
+import type { PresetSearchResult, TagDetailed } from "./types.ts";
 
 /**
  * Options for searching presets

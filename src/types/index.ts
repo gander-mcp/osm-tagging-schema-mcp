@@ -2,7 +2,7 @@
  * Type definitions for OpenStreetMap tagging schema structures
  */
 
-import type { Field as SchemaField } from "@openstreetmap/id-tagging-schema/dist/fields.d.json.ts";
+import type { Field as SchemaField } from "@openstreetmap/id-tagging-schema";
 
 /**
  * Geometry types supported by OSM presets
@@ -210,4 +210,4 @@ export type {
 	ToolAnnotations,
 	ToolCallback,
 	ToolConfig,
-} from "./tool-definition.js";
+} from "./tool-definition.ts";

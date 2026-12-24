@@ -4,15 +4,19 @@
 
 import assert from "node:assert";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import deprecated from "@openstreetmap/id-tagging-schema/dist/deprecated.json" with {
+import deprecatedJson from "@openstreetmap/id-tagging-schema/dist/deprecated.json" with {
 	type: "json",
 };
-import fields from "@openstreetmap/id-tagging-schema/dist/fields.json" with { type: "json" };
-import { setupClientServer, type TestServer, teardownClientServer } from "./helpers.js";
+import fieldsJson from "@openstreetmap/id-tagging-schema/dist/fields.json" with { type: "json" };
+import type { DeprecatedTag, Field } from "../../src/types/index.ts";
+import type { TestClient } from "./helpers.ts";
+import { setupClientServer, type TestServer, teardownClientServer } from "./helpers.ts";
+
+const fields = fieldsJson as unknown as Record<string, Field>;
+const deprecated = deprecatedJson as unknown as DeprecatedTag[];
 
 describe("Integration: validate_tag", () => {
-	let client: Client;
+	let client: TestClient;
 	let server: TestServer;
 
 	beforeEach(async () => {
@@ -68,8 +72,8 @@ describe("Integration: validate_tag", () => {
 		it("should detect deprecated tag from deprecated.json", async () => {
 			// Use first deprecated entry from JSON
 			const deprecatedEntry = deprecated[0];
-			const oldKey = Object.keys(deprecatedEntry.old)[0];
-			const oldValue = deprecatedEntry.old[oldKey];
+			const oldKey = Object.keys(deprecatedEntry!.old)[0];
+			const oldValue = deprecatedEntry!.old[oldKey!];
 
 			const response = await client.callTool({
 				name: "validate_tag",
@@ -136,7 +140,7 @@ describe("Integration: validate_tag", () => {
 
 			const [_, field] = fieldWithOptions;
 			const key = field.key || fieldWithOptions[0].replace(/\//g, ":");
-			const validValue = field.options[0];
+			const validValue = field.options![0];
 
 			const response = await client.callTool({
 				name: "validate_tag",
@@ -220,7 +224,7 @@ describe("Integration: validate_tag", () => {
 				if (oldKeys.length !== 1) continue;
 
 				const oldKey = oldKeys[0];
-				const oldValue = entry.old[oldKey];
+				const oldValue = entry.old[oldKey!];
 
 				const response = await client.callTool({
 					name: "validate_tag",
@@ -264,7 +268,7 @@ describe("Integration: validate_tag", () => {
 
 			for (const [fieldPath, field] of fieldsWithOptions) {
 				const key = field.key || fieldPath.replace(/\//g, ":");
-				const validValue = field.options[0];
+				const validValue = field.options![0];
 
 				const response = await client.callTool({
 					name: "validate_tag",

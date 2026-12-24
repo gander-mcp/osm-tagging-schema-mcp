@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createServer } from "../../src/index.js";
-import { prompts } from "../../src/prompts/index.js";
+import { createServer } from "../../src/index.ts";
+import { prompts } from "../../src/prompts/index.ts";
 
 /**
  * Tests for MCP prompts functionality
@@ -106,9 +106,9 @@ describe("MCP Prompts", () => {
 			assert.ok(result.messages.length > 0, "Should return at least one message");
 
 			const userMessage = result.messages[0];
-			assert.equal(userMessage.role, "user", "Message should have user role");
+			assert.equal(userMessage!.role, "user", "Message should have user role");
 
-			const text = userMessage.content.text.toLowerCase();
+			const text = (userMessage!.content as { text: string }).text.toLowerCase();
 
 			// Should mention key workflow steps
 			assert.ok(text.includes("validate"), "Should mention validation");
@@ -126,7 +126,7 @@ describe("MCP Prompts", () => {
 
 			assert.ok(result.messages, "Handler should return messages array");
 
-			const text = result.messages[0].content.text.toLowerCase();
+			const text = (result.messages[0]!.content as { text: string }).text.toLowerCase();
 
 			assert.ok(text.includes("search"), "Should mention searching");
 			assert.ok(text.includes("preset"), "Should mention presets");
@@ -141,7 +141,7 @@ describe("MCP Prompts", () => {
 				tagKey: "amenity",
 			});
 
-			const text = result.messages[0].content.text.toLowerCase();
+			const text = (result.messages[0]!.content as { text: string }).text.toLowerCase();
 
 			assert.ok(text.includes("learn"), "Should mention learning");
 			assert.ok(text.includes("value"), "Should mention values");
@@ -156,7 +156,7 @@ describe("MCP Prompts", () => {
 				currentTags: "amenity=restaurant\nname=Test",
 			});
 
-			const text = result.messages[0].content.text.toLowerCase();
+			const text = (result.messages[0]!.content as { text: string }).text.toLowerCase();
 
 			assert.ok(text.includes("improve"), "Should mention improving");
 			assert.ok(text.includes("complete"), "Should mention completeness");
@@ -172,7 +172,7 @@ describe("MCP Prompts", () => {
 				geometryType: undefined,
 			});
 
-			const text = result.messages[0].content.text.toLowerCase();
+			const text = (result.messages[0]!.content as { text: string }).text.toLowerCase();
 
 			assert.ok(text.includes("explore"), "Should mention exploring");
 			assert.ok(text.includes("value") || text.includes("type"), "Should mention values/types");
@@ -201,7 +201,7 @@ describe("MCP Prompts", () => {
 					category: "test",
 				});
 
-				const text = result.messages[0].content.text.toLowerCase();
+				const text = (result.messages[0]!.content as { text: string }).text.toLowerCase();
 
 				// Count how many tools are mentioned
 				const mentionedTools = toolNames.filter((tool) => text.includes(tool));
@@ -223,7 +223,7 @@ describe("MCP Prompts", () => {
 					category: "test",
 				});
 
-				const text = result.messages[0].content.text;
+				const text = (result.messages[0]!.content as { text: string }).text;
 
 				// Look for numbered steps or bullet points
 				const hasNumberedSteps = /\d+\./m.test(text);
@@ -243,7 +243,7 @@ describe("MCP Prompts", () => {
 			const config = validatePrompt?.config();
 
 			assert.ok(config, "validate-osm-feature prompt should exist");
-			const desc = config.description.toLowerCase();
+			const desc = config.description!.toLowerCase();
 
 			assert.ok(
 				desc.includes("quality") || desc.includes("upload"),
@@ -256,7 +256,7 @@ describe("MCP Prompts", () => {
 			const config = findPrompt?.config();
 
 			assert.ok(config, "find-preset prompt should exist");
-			const desc = config.description.toLowerCase();
+			const desc = config.description!.toLowerCase();
 
 			assert.ok(
 				desc.includes("learn") || desc.includes("discover"),
@@ -269,7 +269,7 @@ describe("MCP Prompts", () => {
 			const config = learnPrompt?.config();
 
 			assert.ok(config, "learn-tag prompt should exist");
-			const desc = config.description.toLowerCase();
+			const desc = config.description!.toLowerCase();
 
 			assert.ok(
 				desc.includes("educational") || desc.includes("learn"),

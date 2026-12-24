@@ -4,12 +4,15 @@
 
 import assert from "node:assert";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import presets from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
-import { setupClientServer, type TestServer, teardownClientServer } from "./helpers.js";
+import presetsJson from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
+import type { Preset } from "../../src/types/index.ts";
+import type { TestClient } from "./helpers.ts";
+import { setupClientServer, type TestServer, teardownClientServer } from "./helpers.ts";
+
+const presets = presetsJson as unknown as Record<string, Preset>;
 
 describe("search_presets integration", () => {
-	let client: Client;
+	let client: TestClient;
 	let server: TestServer;
 
 	beforeEach(async () => {
@@ -263,13 +266,13 @@ describe("search_presets integration", () => {
 				});
 
 				const results = JSON.parse((response.content[0] as { text: string }).text);
-				const found = results.some((r) => r.id === presetId);
+				const found = results.some((r: { id: string }) => r.id === presetId);
 
 				if (found) {
 					foundCount++;
 					// Verify match
-					const result = results.find((r) => r.id === presetId);
-					assert.deepStrictEqual(result.tags, presets[presetId].tags);
+					const result = results.find((r: { id: string }) => r.id === presetId);
+					assert.deepStrictEqual(result.tags, presets[presetId]!.tags);
 				}
 			}
 

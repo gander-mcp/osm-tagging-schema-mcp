@@ -1,11 +1,11 @@
 import fieldsRaw from "@openstreetmap/id-tagging-schema/dist/fields.json" with { type: "json" };
 import presetsRaw from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
 import { z } from "zod";
-import { requireToolMetadata } from "../metadata.js";
-import type { Field, OsmToolDefinition, Preset } from "../types";
-import { schemaLoader } from "../utils/schema-loader.js";
-import { parseTagInput } from "../utils/tag-parser.js";
-import { limitOption, summaryOption } from "./common-options.js";
+import { requireToolMetadata } from "../metadata.ts";
+import type { Field, OsmToolDefinition, Preset } from "../types/index.ts";
+import { schemaLoader } from "../utils/schema-loader.ts";
+import { parseTagInput } from "../utils/tag-parser.ts";
+import { limitOption, summaryOption } from "./common-options.ts";
 
 const fields = fieldsRaw as unknown as Record<string, Field>;
 const presets = presetsRaw as unknown as Record<string, Preset>;

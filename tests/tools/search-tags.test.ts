@@ -1,8 +1,12 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import fields from "@openstreetmap/id-tagging-schema/dist/fields.json" with { type: "json" };
-import presets from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
+import fieldsJson from "@openstreetmap/id-tagging-schema/dist/fields.json" with { type: "json" };
+import presetsJson from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
 import { searchTags } from "../../src/tools/search-tags.ts";
+import type { Field, Preset } from "../../src/types/index.ts";
+
+const presets = presetsJson as unknown as Record<string, Preset>;
+const fields = fieldsJson as unknown as Record<string, Field>;
 
 describe("search_tags", () => {
 	describe("Basic Functionality", () => {

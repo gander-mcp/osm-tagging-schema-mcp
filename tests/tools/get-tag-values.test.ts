@@ -1,11 +1,15 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import fields from "@openstreetmap/id-tagging-schema/dist/fields.json" with { type: "json" };
-import presets from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
+import fieldsJson from "@openstreetmap/id-tagging-schema/dist/fields.json" with { type: "json" };
+import presetsJson from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
 import translations from "@openstreetmap/id-tagging-schema/dist/translations/en.json" with {
 	type: "json",
 };
 import { getTagValues } from "../../src/tools/get-tag-values.ts";
+import type { Field, Preset } from "../../src/types/index.ts";
+
+const presets = presetsJson as unknown as Record<string, Preset>;
+const fields = fieldsJson as unknown as Record<string, Field>;
 
 describe("get_tag_values", () => {
 	describe("Basic Functionality", () => {
@@ -143,7 +147,7 @@ describe("get_tag_values", () => {
 			for (let i = 0; i < response.values.length; i++) {
 				assert.strictEqual(
 					response.values[i],
-					response.valuesDetailed[i].value,
+					response.valuesDetailed[i]!.value,
 					`values[${i}] should match valuesDetailed[${i}].value`,
 				);
 			}

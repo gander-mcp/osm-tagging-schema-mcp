@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { requireToolMetadata } from "../metadata.js";
-import type { OsmToolDefinition } from "../types/index.js";
-import { parseTagInput } from "../utils/tag-parser.js";
-import { validationOptionsSchema } from "./common-options.js";
-import { type ValidationResult, validateTag } from "./validate-tag.js";
+import { requireToolMetadata } from "../metadata.ts";
+import type { OsmToolDefinition } from "../types/index.ts";
+import { parseTagInput } from "../utils/tag-parser.ts";
+import { validationOptionsSchema } from "./common-options.ts";
+import { type ValidationResult, validateTag } from "./validate-tag.ts";
 
 /**
  * Result of tag collection validation

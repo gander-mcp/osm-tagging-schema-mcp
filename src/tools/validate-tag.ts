@@ -3,9 +3,9 @@ import deprecatedRaw from "@openstreetmap/id-tagging-schema/dist/deprecated.json
 };
 import fieldsRaw from "@openstreetmap/id-tagging-schema/dist/fields.json" with { type: "json" };
 import { z } from "zod";
-import { requireToolMetadata } from "../metadata.js";
-import type { DeprecatedTag, Field, OsmToolDefinition } from "../types";
-import { schemaLoader } from "../utils/schema-loader.js";
+import { requireToolMetadata } from "../metadata.ts";
+import type { DeprecatedTag, Field, OsmToolDefinition } from "../types/index.ts";
+import { schemaLoader } from "../utils/schema-loader.ts";
 
 const deprecated = deprecatedRaw as unknown as DeprecatedTag[];
 const fields = fieldsRaw as unknown as Record<string, Field>;

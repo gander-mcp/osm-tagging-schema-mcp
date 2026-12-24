@@ -6,17 +6,21 @@
 
 import assert from "node:assert";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import fields from "@openstreetmap/id-tagging-schema/dist/fields.json" with { type: "json" };
-import presets from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
+import fieldsJson from "@openstreetmap/id-tagging-schema/dist/fields.json" with { type: "json" };
+import presetsJson from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
 import translations from "@openstreetmap/id-tagging-schema/dist/translations/en.json" with {
 	type: "json",
 };
-import { schemaLoader } from "../../src/utils/schema-loader.js";
-import { setupClientServer, type TestServer, teardownClientServer } from "./helpers.js";
+import type { Field, Preset } from "../../src/types/index.ts";
+import { schemaLoader } from "../../src/utils/schema-loader.ts";
+import type { TestClient } from "./helpers.ts";
+import { setupClientServer, type TestServer, teardownClientServer } from "./helpers.ts";
+
+const presets = presetsJson as unknown as Record<string, Preset>;
+const fields = fieldsJson as unknown as Record<string, Field>;
 
 describe("MCP Server Initialization", () => {
-	let client: Client;
+	let client: TestClient;
 	let server: TestServer;
 
 	beforeEach(async () => {
@@ -67,7 +71,7 @@ describe("MCP Server Initialization", () => {
 });
 
 describe("Translation Data Integrity", () => {
-	let client: Client;
+	let client: TestClient;
 	let server: TestServer;
 
 	beforeEach(async () => {
@@ -132,7 +136,9 @@ describe("Translation Data Integrity", () => {
 				const name = schemaLoader.getPresetName(id);
 
 				// Get expected name from translations
-				const expectedName = translations.en.presets.presets[id]?.name;
+				const expectedName = (translations.en.presets.presets as Record<string, { name?: string }>)[
+					id
+				]?.name;
 				assert.ok(expectedName, `Translation should exist for ${id}`);
 				assert.strictEqual(name, expectedName, `Preset "${id}" should have name "${expectedName}"`);
 			}
@@ -173,7 +179,9 @@ describe("Translation Data Integrity", () => {
 				const label = schemaLoader.getFieldLabel(key);
 
 				// Get expected label from translations
-				const expectedLabel = translations.en.presets.fields[key]?.label;
+				const expectedLabel = (
+					translations.en.presets.fields as Record<string, { label?: string }>
+				)[key]?.label;
 				assert.ok(expectedLabel, `Translation should exist for field ${key}`);
 				assert.strictEqual(
 					label,

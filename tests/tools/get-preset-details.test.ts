@@ -1,10 +1,13 @@
 import assert from "node:assert";
 import { describe, it } from "node:test";
-import presets from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
+import presetsJson from "@openstreetmap/id-tagging-schema/dist/presets.json" with { type: "json" };
 import translations from "@openstreetmap/id-tagging-schema/dist/translations/en.json" with {
 	type: "json",
 };
 import { getPresetDetails } from "../../src/tools/get-preset-details.ts";
+import type { Preset } from "../../src/types/index.ts";
+
+const presets = presetsJson as unknown as Record<string, Preset>;
 
 describe("get_preset_details", () => {
 	describe("Basic Functionality", () => {
@@ -21,7 +24,11 @@ describe("get_preset_details", () => {
 			assert.ok(result.tags, "Should have tags property");
 			assert.ok(result.tagsDetailed, "Should have tagsDetailed property");
 			assert.ok(result.geometry, "Should have geometry property");
-			assert.strictEqual(result.icon, undefined, "Should not have icon property");
+			assert.strictEqual(
+				(result as { icon?: unknown }).icon,
+				undefined,
+				"Should not have icon property",
+			);
 		});
 
 		it("should return all required properties in new format", async () => {
@@ -43,7 +50,7 @@ describe("get_preset_details", () => {
 			}
 
 			// icon should NOT be present (removed in Phase 8.5)
-			assert.strictEqual(result.icon, undefined);
+			assert.strictEqual((result as { icon?: unknown }).icon, undefined);
 		});
 
 		it("should return tags object with correct structure", async () => {
@@ -187,7 +194,7 @@ describe("get_preset_details", () => {
 			// Find which preset actually has amenity=school tag
 			const expectedPresetId = Object.keys(presets).find((id) => {
 				const preset = presets[id as keyof typeof presets];
-				return preset.tags?.amenity === "school" && Object.keys(preset.tags).length === 1;
+				return preset!.tags?.amenity === "school" && Object.keys(preset!.tags).length === 1;
 			});
 			assert.ok(expectedPresetId, "Should find a preset with amenity=school tag");
 
@@ -232,12 +239,12 @@ describe("get_preset_details", () => {
 
 				assert.deepStrictEqual(
 					result.fields ?? [],
-					expected.fields ?? [],
+					expected!.fields ?? [],
 					`fields should match JSON for ${presetId}`,
 				);
 				assert.deepStrictEqual(
 					result.moreFields ?? [],
-					expected.moreFields ?? [],
+					expected!.moreFields ?? [],
 					`moreFields should match JSON for ${presetId}`,
 				);
 
@@ -276,7 +283,7 @@ describe("get_preset_details", () => {
 			assert.ok(Array.isArray(result.tagsDetailed));
 
 			// icon should NOT be present (removed in Phase 8.5)
-			assert.strictEqual(result.icon, undefined);
+			assert.strictEqual((result as { icon?: unknown }).icon, undefined);
 		});
 
 		it("should validate ALL preset details via provider pattern (100% coverage)", async () => {
@@ -331,7 +338,11 @@ describe("get_preset_details", () => {
 				}
 
 				// icon should NOT be present (removed in Phase 8.5)
-				assert.strictEqual(result.icon, undefined, `Icon should not be present for ${presetId}`);
+				assert.strictEqual(
+					(result as { icon?: unknown }).icon,
+					undefined,
+					`Icon should not be present for ${presetId}`,
+				);
 			}
 		});
 

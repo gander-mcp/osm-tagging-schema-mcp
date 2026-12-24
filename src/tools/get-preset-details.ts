@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { requireToolMetadata } from "../metadata.js";
-import type { OsmToolDefinition, Preset, SchemaData } from "../types/index.js";
-import { schemaLoader } from "../utils/schema-loader.js";
-import type { PresetDetails, TagDetailed } from "./types.js";
+import { requireToolMetadata } from "../metadata.ts";
+import type { OsmToolDefinition, Preset, SchemaData } from "../types/index.ts";
+import { schemaLoader } from "../utils/schema-loader.ts";
+import type { PresetDetails, TagDetailed } from "./types.ts";
 
 /**
  * Find preset by tag key-value pair

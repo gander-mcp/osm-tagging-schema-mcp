@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it, mock } from "node:test";
-import { Logger } from "../../src/utils/logger.js";
+import { Logger } from "../../src/utils/logger.ts";
 
 describe("Logger", () => {
 	describe("Log Level Filtering", () => {
@@ -14,8 +14,8 @@ describe("Logger", () => {
 			logger.debug("debug message");
 
 			assert.strictEqual(output.length, 1);
-			assert.ok(output[0].includes("ERROR"));
-			assert.ok(output[0].includes("error message"));
+			assert.ok(output[0]!.includes("ERROR"));
+			assert.ok(output[0]!.includes("error message"));
 		});
 
 		it("should log error and warn messages at WARN level", () => {
@@ -28,8 +28,8 @@ describe("Logger", () => {
 			logger.debug("debug message");
 
 			assert.strictEqual(output.length, 2);
-			assert.ok(output[0].includes("ERROR"));
-			assert.ok(output[1].includes("WARN"));
+			assert.ok(output[0]!.includes("ERROR"));
+			assert.ok(output[1]!.includes("WARN"));
 		});
 
 		it("should log error, warn, and info messages at INFO level", () => {
@@ -42,9 +42,9 @@ describe("Logger", () => {
 			logger.debug("debug message");
 
 			assert.strictEqual(output.length, 3);
-			assert.ok(output[0].includes("ERROR"));
-			assert.ok(output[1].includes("WARN"));
-			assert.ok(output[2].includes("INFO"));
+			assert.ok(output[0]!.includes("ERROR"));
+			assert.ok(output[1]!.includes("WARN"));
+			assert.ok(output[2]!.includes("INFO"));
 		});
 
 		it("should log all messages at DEBUG level", () => {
@@ -57,10 +57,10 @@ describe("Logger", () => {
 			logger.debug("debug message");
 
 			assert.strictEqual(output.length, 4);
-			assert.ok(output[0].includes("ERROR"));
-			assert.ok(output[1].includes("WARN"));
-			assert.ok(output[2].includes("INFO"));
-			assert.ok(output[3].includes("DEBUG"));
+			assert.ok(output[0]!.includes("ERROR"));
+			assert.ok(output[1]!.includes("WARN"));
+			assert.ok(output[2]!.includes("INFO"));
+			assert.ok(output[3]!.includes("DEBUG"));
 		});
 
 		it("should not log anything at SILENT level", () => {
@@ -83,7 +83,7 @@ describe("Logger", () => {
 
 			logger.info("test message");
 
-			assert.ok(output[0].includes("[INFO]"));
+			assert.ok(output[0]!.includes("[INFO]"));
 		});
 
 		it("should include the actual message", () => {
@@ -92,7 +92,7 @@ describe("Logger", () => {
 
 			logger.info("test message");
 
-			assert.ok(output[0].includes("test message"));
+			assert.ok(output[0]!.includes("test message"));
 		});
 
 		it("should include context prefix if provided", () => {
@@ -101,7 +101,7 @@ describe("Logger", () => {
 
 			logger.info("test message", "MyContext");
 
-			assert.ok(output[0].includes("[MyContext]"));
+			assert.ok(output[0]!.includes("[MyContext]"));
 		});
 	});
 
@@ -115,7 +115,7 @@ describe("Logger", () => {
 
 			// Debug should not be logged, info should be
 			assert.strictEqual(output.length, 1);
-			assert.ok(output[0].includes("INFO"));
+			assert.ok(output[0]!.includes("INFO"));
 		});
 
 		it("should use console.error as default writer", () => {
@@ -141,7 +141,7 @@ describe("Logger", () => {
 			logger.debug("debug message");
 
 			assert.strictEqual(output.length, 1);
-			assert.ok(output[0].includes("DEBUG"));
+			assert.ok(output[0]!.includes("DEBUG"));
 
 			// Restore
 			if (originalEnv !== undefined) {
@@ -180,8 +180,8 @@ describe("Logger", () => {
 			const error = new Error("test error");
 			logger.error("An error occurred", "ErrorHandler", error);
 
-			assert.ok(output[0].includes("An error occurred"));
-			assert.ok(output[0].includes("test error"));
+			assert.ok(output[0]!.includes("An error occurred"));
+			assert.ok(output[0]!.includes("test error"));
 		});
 	});
 });

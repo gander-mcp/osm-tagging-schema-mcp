@@ -4,14 +4,17 @@
 
 import assert from "node:assert";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import deprecated from "@openstreetmap/id-tagging-schema/dist/deprecated.json" with {
+import deprecatedJson from "@openstreetmap/id-tagging-schema/dist/deprecated.json" with {
 	type: "json",
 };
-import { setupClientServer, type TestServer, teardownClientServer } from "./helpers.js";
+import type { DeprecatedTag } from "../../src/types/index.ts";
+import type { TestClient } from "./helpers.ts";
+import { setupClientServer, type TestServer, teardownClientServer } from "./helpers.ts";
+
+const deprecated = deprecatedJson as unknown as DeprecatedTag[];
 
 describe("Integration: validate_tag_collection", () => {
-	let client: Client;
+	let client: TestClient;
 	let server: TestServer;
 
 	beforeEach(async () => {
@@ -83,10 +86,10 @@ describe("Integration: validate_tag_collection", () => {
 
 		it("should detect deprecated tags in collection", async () => {
 			// Use first deprecated entry
-			const deprecatedEntry = deprecated[0];
-			const oldKey = Object.keys(deprecatedEntry.old)[0];
+			const deprecatedEntry = deprecated[0]!;
+			const oldKey = Object.keys(deprecatedEntry!.old)[0];
 			if (!oldKey) return;
-			const oldValue = deprecatedEntry.old[oldKey as keyof typeof deprecatedEntry.old];
+			const oldValue = deprecatedEntry!.old[oldKey as keyof typeof deprecatedEntry.old];
 
 			const response = await client.callTool({
 				name: "validate_tag_collection",
@@ -249,10 +252,10 @@ cuisine=italian`;
 		});
 
 		it("should detect deprecated tags in text format", async () => {
-			const deprecatedEntry = deprecated[0];
-			const oldKey = Object.keys(deprecatedEntry.old)[0];
+			const deprecatedEntry = deprecated[0]!;
+			const oldKey = Object.keys(deprecatedEntry!.old)[0];
 			if (!oldKey) return;
-			const oldValue = deprecatedEntry.old[oldKey as keyof typeof deprecatedEntry.old];
+			const oldValue = deprecatedEntry!.old[oldKey as keyof typeof deprecatedEntry.old];
 
 			const textInput = `${oldKey}=${oldValue}
 name=Test`;
@@ -275,16 +278,16 @@ name=Test`;
 		it("should validate collections with deprecated tags from JSON", async () => {
 			// Test first 5 deprecated entries
 			for (let i = 0; i < Math.min(5, deprecated.length); i++) {
-				const entry = deprecated[i];
-				const oldKeys = Object.keys(entry.old);
+				const entry = deprecated[i]!;
+				const oldKeys = Object.keys(entry!.old);
 				if (oldKeys.length !== 1) continue;
 
 				const oldKey = oldKeys[0];
 				if (!oldKey) continue;
-				const oldValue = entry.old[oldKey as keyof typeof entry.old];
+				const oldValue = entry!.old[oldKey as keyof typeof entry.old];
 
 				// Skip if replace doesn't exist or is empty
-				if (!entry.replace || Object.keys(entry.replace).length === 0) continue;
+				if (!entry!.replace || Object.keys(entry!.replace).length === 0) continue;
 
 				const tags: Record<string, string> = {
 					[oldKey]: oldValue as string,

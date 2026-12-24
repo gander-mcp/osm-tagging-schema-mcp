@@ -47,11 +47,7 @@ jobs:
               - '.github/workflows/**'
               - '.github/actions/**'
               - 'lefthook.yml'
-              - '.c8rc.json'
-              - '.nvmrc'
-              - '.npmrc'
               - 'server.json'
-              - '.env.example'
 
   npm-audit:
     needs: changes

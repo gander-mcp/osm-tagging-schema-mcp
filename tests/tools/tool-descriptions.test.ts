@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { toolsMetadata } from "../../src/metadata.js";
-import { tools } from "../../src/tools/index.js";
+import { toolsMetadata } from "../../src/metadata.ts";
+import { tools } from "../../src/tools/index.ts";
 
 /**
  * Tests for tool descriptions quality
@@ -18,7 +18,7 @@ describe("Tool Descriptions Quality", () => {
 		it("should have substantial descriptions (minimum 200 characters)", () => {
 			for (const tool of tools) {
 				const config = tool.config();
-				const descLength = config.description.length;
+				const descLength = config.description!.length;
 
 				assert.ok(
 					descLength >= 200,
@@ -40,7 +40,7 @@ describe("Tool Descriptions Quality", () => {
 
 			for (const tool of tools) {
 				const config = tool.config();
-				const desc = config.description.toLowerCase();
+				const desc = config.description!.toLowerCase();
 
 				const hasUseCase = useCaseIndicators.some((indicator) => desc.includes(indicator));
 
@@ -129,7 +129,7 @@ describe("Tool Descriptions Quality", () => {
 			assert.ok(validateTag, "validate_tag tool should exist");
 
 			const config = validateTag.config();
-			const desc = config.description.toLowerCase();
+			const desc = config.description!.toLowerCase();
 
 			const checks = ["deprecation", "schema", "option", "field"];
 
@@ -145,12 +145,12 @@ describe("Tool Descriptions Quality", () => {
 			const config = flatToJson.config();
 
 			assert.ok(
-				config.description.includes("INPUT CONVERTER"),
+				config.description!.includes("INPUT CONVERTER"),
 				"flat_to_json should be labeled as INPUT CONVERTER",
 			);
 
 			assert.ok(
-				config.description.includes("FIRST"),
+				config.description!.includes("FIRST"),
 				"flat_to_json should explain it's used FIRST in workflow",
 			);
 		});
@@ -162,12 +162,12 @@ describe("Tool Descriptions Quality", () => {
 			const config = jsonToFlat.config();
 
 			assert.ok(
-				config.description.includes("OUTPUT CONVERTER"),
+				config.description!.includes("OUTPUT CONVERTER"),
 				"json_to_flat should be labeled as OUTPUT CONVERTER",
 			);
 
 			assert.ok(
-				config.description.includes("LAST"),
+				config.description!.includes("LAST"),
 				"json_to_flat should explain it's used LAST in workflow",
 			);
 		});
@@ -177,7 +177,7 @@ describe("Tool Descriptions Quality", () => {
 			assert.ok(searchPresets, "search_presets tool should exist");
 
 			const config = searchPresets.config();
-			const desc = config.description.toLowerCase();
+			const desc = config.description!.toLowerCase();
 
 			assert.ok(desc.includes("preset"), "search_presets should explain what presets are");
 
@@ -300,9 +300,9 @@ describe("Tool Descriptions Quality", () => {
 				);
 
 				const metadata = toolsMetadata[toolName];
-				assert.ok(metadata.title, `Tool '${toolName}' should have title in toolsMetadata`);
+				assert.ok(metadata!.title, `Tool '${toolName}' should have title in toolsMetadata`);
 				assert.ok(
-					typeof metadata.title === "string" && metadata.title.length > 0,
+					typeof metadata!.title === "string" && metadata!.title.length > 0,
 					`Tool '${toolName}' title should be a non-empty string`,
 				);
 			}

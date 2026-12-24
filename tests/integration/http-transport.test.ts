@@ -51,7 +51,7 @@ describe("HTTP Transport Integration Tests", () => {
 		it("should use default CORS origins when CORS_ORIGINS is not set", () => {
 			delete process.env.CORS_ORIGINS;
 			const defaultOrigins = ["http://localhost:6274", "https://mcp.ziziyi.com"];
-			const corsOriginsEnv = process.env.CORS_ORIGINS;
+			const corsOriginsEnv = process.env.CORS_ORIGINS as string | undefined;
 			const corsOrigins = corsOriginsEnv
 				? corsOriginsEnv.split(",").map((o) => o.trim())
 				: defaultOrigins;
@@ -214,7 +214,7 @@ describe("HTTP Transport Integration Tests", () => {
 		});
 
 		it("should add CORS headers to responses", async () => {
-			const { setCorsHeaders } = await import("../../src/index.js");
+			const { setCorsHeaders } = await import("../../src/index.ts");
 
 			server = http.createServer((req, res) => {
 				setCorsHeaders(req, res, ["http://localhost:6274", "https://mcp.ziziyi.com"]);
@@ -260,7 +260,7 @@ describe("HTTP Transport Integration Tests", () => {
 		});
 
 		it("should handle OPTIONS preflight requests", async () => {
-			const { setCorsHeaders } = await import("../../src/index.js");
+			const { setCorsHeaders } = await import("../../src/index.ts");
 
 			server = http.createServer((req, res) => {
 				setCorsHeaders(req, res, ["http://localhost:6274"]);
@@ -313,7 +313,7 @@ describe("HTTP Transport Integration Tests", () => {
 		});
 
 		it("should not set CORS origin header for disallowed origins", async () => {
-			const { setCorsHeaders } = await import("../../src/index.js");
+			const { setCorsHeaders } = await import("../../src/index.ts");
 
 			server = http.createServer((req, res) => {
 				setCorsHeaders(req, res, ["http://localhost:6274"]);
@@ -367,7 +367,7 @@ describe("HTTP Transport Integration Tests", () => {
 
 		it("should send keep-alive ping messages for event streams", { timeout: 5000 }, async () => {
 			// Import the wrapper function from index.ts
-			const { wrapResponseWithKeepAlive } = await import("../../src/index.js");
+			const { wrapResponseWithKeepAlive } = await import("../../src/index.ts");
 
 			let pingCount = 0;
 			let receivedData = "";
@@ -461,7 +461,7 @@ describe("HTTP Transport Integration Tests", () => {
 		}, async () => {
 			// This test verifies that the interval is properly cleaned up
 			// We can't directly test internal state, but we can verify no errors occur
-			const { wrapResponseWithKeepAlive } = await import("../../src/index.js");
+			const { wrapResponseWithKeepAlive } = await import("../../src/index.ts");
 
 			// Use 500ms interval for faster testing
 			const testIntervalMs = 500;
@@ -533,7 +533,7 @@ describe("HTTP Transport Integration Tests", () => {
 			// Regression test: a single shared McpServer instance threw
 			// "Already connected to a transport" when a second client connected.
 			// The fix creates a new McpServer per session.
-			const { createServer: createMcpServer } = await import("../../src/index.js");
+			const { createServer: createMcpServer } = await import("../../src/index.ts");
 			const { StreamableHTTPServerTransport } = await import(
 				"@modelcontextprotocol/sdk/server/streamableHttp.js"
 			);

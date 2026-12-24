@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import deprecated from "@openstreetmap/id-tagging-schema/dist/deprecated.json" with {
+import deprecatedJson from "@openstreetmap/id-tagging-schema/dist/deprecated.json" with {
 	type: "json",
 };
-import fields from "@openstreetmap/id-tagging-schema/dist/fields.json" with { type: "json" };
-import { validateTag } from "../../src/tools/validate-tag.js";
+import fieldsJson from "@openstreetmap/id-tagging-schema/dist/fields.json" with { type: "json" };
+import { validateTag } from "../../src/tools/validate-tag.ts";
+import type { DeprecatedTag, Field } from "../../src/types/index.ts";
+
+const fields = fieldsJson as unknown as Record<string, Field>;
+const deprecated = deprecatedJson as unknown as DeprecatedTag[];
 
 describe("validateTag", () => {
 	describe("Basic Functionality", () => {
@@ -44,10 +48,10 @@ describe("validateTag", () => {
 		it("should detect deprecated tag", async () => {
 			// Find a deprecated tag from the JSON
 			const deprecatedEntry = deprecated[0];
-			const oldKey = Object.keys(deprecatedEntry.old)[0];
-			const oldValue = deprecatedEntry.old[oldKey];
+			const oldKey = Object.keys(deprecatedEntry!.old)[0];
+			const oldValue = deprecatedEntry!.old[oldKey!]!;
 
-			const result = await validateTag(oldKey, oldValue);
+			const result = await validateTag(oldKey!, oldValue);
 
 			assert.ok(result);
 			assert.strictEqual(result.key, oldKey);
@@ -61,10 +65,10 @@ describe("validateTag", () => {
 			assert.ok(result.replacementDetailed.length > 0);
 			// Check first replacement detail
 			const firstReplacement = result.replacementDetailed[0];
-			assert.ok(firstReplacement.key);
-			assert.ok(firstReplacement.keyName);
-			assert.ok(firstReplacement.value);
-			assert.ok(firstReplacement.valueName);
+			assert.ok(firstReplacement!.key);
+			assert.ok(firstReplacement!.keyName);
+			assert.ok(firstReplacement!.value);
+			assert.ok(firstReplacement!.valueName);
 			assert.strictEqual(result.valid, true); // Still valid, but deprecated
 			assert.ok(result.message);
 			assert.match(result.message, /deprecated/i);
@@ -140,13 +144,13 @@ describe("validateTag", () => {
 				const entry = deprecated[i];
 
 				// Every entry MUST have 'old'
-				assert.ok(entry.old, `Deprecated entry ${i} should have 'old'`);
-				assert.ok(typeof entry.old === "object", `Deprecated entry ${i} 'old' should be object`);
+				assert.ok(entry!.old, `Deprecated entry ${i} should have 'old'`);
+				assert.ok(typeof entry!.old === "object", `Deprecated entry ${i} 'old' should be object`);
 
 				// Some entries may not have 'replace' (edge cases in JSON data)
-				if (entry.replace) {
+				if (entry!.replace) {
 					assert.ok(
-						typeof entry.replace === "object",
+						typeof entry!.replace === "object",
 						`Deprecated entry ${i} 'replace' should be object when present`,
 					);
 					entriesWithReplace++;

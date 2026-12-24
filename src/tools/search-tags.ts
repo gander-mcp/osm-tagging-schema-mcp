@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { requireToolMetadata } from "../metadata.js";
-import type { OsmToolDefinition } from "../types/index.js";
-import { schemaLoader } from "../utils/schema-loader.js";
-import { limitOption } from "./common-options.js";
-import { getTagValues } from "./get-tag-values.js";
-import type { KeyMatch, SearchTagsResponse, ValueMatch } from "./types.js";
+import { requireToolMetadata } from "../metadata.ts";
+import type { OsmToolDefinition } from "../types/index.ts";
+import { schemaLoader } from "../utils/schema-loader.ts";
+import { limitOption } from "./common-options.ts";
+import { getTagValues } from "./get-tag-values.ts";
+import type { KeyMatch, SearchTagsResponse, ValueMatch } from "./types.ts";
 
 /**
  * Search for tags by keyword (Phase 8.4 refactored version)

@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import deprecated from "@openstreetmap/id-tagging-schema/dist/deprecated.json" with {
+import deprecatedJson from "@openstreetmap/id-tagging-schema/dist/deprecated.json" with {
 	type: "json",
 };
-import { validateTagCollection } from "../../src/tools/validate-tag-collection.js";
+import { validateTagCollection } from "../../src/tools/validate-tag-collection.ts";
+import type { DeprecatedTag } from "../../src/types/index.ts";
+
+const deprecated = deprecatedJson as unknown as DeprecatedTag[];
 
 describe("validateTagCollection", () => {
 	describe("Basic Functionality", () => {
@@ -43,10 +46,10 @@ describe("validateTagCollection", () => {
 
 		it("should detect deprecated tags in collection", async () => {
 			// Use first deprecated entry
-			const deprecatedEntry = deprecated[0];
-			const oldKey = Object.keys(deprecatedEntry.old)[0];
+			const deprecatedEntry = deprecated[0]!;
+			const oldKey = Object.keys(deprecatedEntry!.old)[0];
 			if (!oldKey) return;
-			const oldValue = deprecatedEntry.old[oldKey as keyof typeof deprecatedEntry.old];
+			const oldValue = deprecatedEntry!.old[oldKey as keyof typeof deprecatedEntry.old];
 
 			const tags = {
 				[oldKey]: oldValue as string,
@@ -132,8 +135,8 @@ describe("validateTagCollection", () => {
 			let testedCount = 0;
 			let skippedCount = 0;
 			for (let i = 0; i < deprecated.length; i++) {
-				const entry = deprecated[i];
-				const oldKeys = Object.keys(entry.old);
+				const entry = deprecated[i]!;
+				const oldKeys = Object.keys(entry!.old);
 
 				// Skip entries with multiple keys (complex cases)
 				if (oldKeys.length !== 1) {
@@ -146,10 +149,10 @@ describe("validateTagCollection", () => {
 					skippedCount++;
 					continue;
 				}
-				const oldValue = entry.old[oldKey as keyof typeof entry.old];
+				const oldValue = entry!.old[oldKey as keyof typeof entry.old];
 
 				// Skip if replace doesn't exist or is empty (edge cases)
-				if (!entry.replace || Object.keys(entry.replace).length === 0) {
+				if (!entry!.replace || Object.keys(entry!.replace).length === 0) {
 					skippedCount++;
 					continue;
 				}
@@ -264,10 +267,10 @@ describe("validateTagCollection", () => {
 
 		it("should generate summary for deprecated tags", async () => {
 			// Use first deprecated entry
-			const deprecatedEntry = deprecated[0];
-			const oldKey = Object.keys(deprecatedEntry.old)[0];
+			const deprecatedEntry = deprecated[0]!;
+			const oldKey = Object.keys(deprecatedEntry!.old)[0];
 			if (!oldKey) return;
-			const oldValue = deprecatedEntry.old[oldKey as keyof typeof deprecatedEntry.old];
+			const oldValue = deprecatedEntry!.old[oldKey as keyof typeof deprecatedEntry.old];
 
 			const tags = {
 				[oldKey]: oldValue as string,

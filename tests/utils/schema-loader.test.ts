@@ -31,7 +31,7 @@ describe("SchemaLoader", () => {
 			assert.ok(presetKeys.length > 0);
 
 			// Check first preset has required properties
-			const firstPreset = schema.presets[presetKeys[0]];
+			const firstPreset = schema.presets[presetKeys[0]!];
 			assert.ok(firstPreset);
 			assert.ok(Array.isArray(firstPreset.geometry));
 			assert.ok(typeof firstPreset.tags === "object");
@@ -44,7 +44,7 @@ describe("SchemaLoader", () => {
 			assert.ok(fieldKeys.length > 0);
 
 			// Check first field has required properties
-			const firstField = schema.fields[fieldKeys[0]];
+			const firstField = schema.fields[fieldKeys[0]!];
 			assert.ok(firstField);
 			assert.ok(firstField.key || firstField.keys);
 			assert.ok(firstField.type);
@@ -85,7 +85,7 @@ describe("SchemaLoader", () => {
 
 	describe("indexing", () => {
 		it("should build tag index when enabled", async () => {
-			const indexedLoader = new SchemaLoader({ enableIndexing: true });
+			const indexedLoader = new SchemaLoader();
 			await indexedLoader.loadSchema();
 
 			const index = indexedLoader.getIndex();
@@ -97,7 +97,7 @@ describe("SchemaLoader", () => {
 		});
 
 		it("should index presets by tag key", async () => {
-			const indexedLoader = new SchemaLoader({ enableIndexing: true });
+			const indexedLoader = new SchemaLoader();
 			await indexedLoader.loadSchema();
 
 			const index = indexedLoader.getIndex();
@@ -113,7 +113,7 @@ describe("SchemaLoader", () => {
 		});
 
 		it("should index presets by full tag (key=value)", async () => {
-			const indexedLoader = new SchemaLoader({ enableIndexing: true });
+			const indexedLoader = new SchemaLoader();
 			await indexedLoader.loadSchema();
 
 			const index = indexedLoader.getIndex();
@@ -122,7 +122,7 @@ describe("SchemaLoader", () => {
 		});
 
 		it("should index presets by geometry type", async () => {
-			const indexedLoader = new SchemaLoader({ enableIndexing: true });
+			const indexedLoader = new SchemaLoader();
 			await indexedLoader.loadSchema();
 
 			const index = indexedLoader.getIndex();
@@ -135,7 +135,7 @@ describe("SchemaLoader", () => {
 
 	describe("query operations", () => {
 		it("should find presets by tag key", async () => {
-			const indexedLoader = new SchemaLoader({ enableIndexing: true });
+			const indexedLoader = new SchemaLoader();
 			await indexedLoader.loadSchema();
 
 			const presets = indexedLoader.findPresetsByKey("amenity");
@@ -145,7 +145,7 @@ describe("SchemaLoader", () => {
 		});
 
 		it("should find presets by tag key-value pair", async () => {
-			const indexedLoader = new SchemaLoader({ enableIndexing: true });
+			const indexedLoader = new SchemaLoader();
 			await indexedLoader.loadSchema();
 
 			const presets = indexedLoader.findPresetsByTag("amenity", "parking");
@@ -154,7 +154,7 @@ describe("SchemaLoader", () => {
 		});
 
 		it("should find presets by geometry", async () => {
-			const indexedLoader = new SchemaLoader({ enableIndexing: true });
+			const indexedLoader = new SchemaLoader();
 			await indexedLoader.loadSchema();
 
 			const presets = indexedLoader.findPresetsByGeometry("point");
@@ -164,7 +164,7 @@ describe("SchemaLoader", () => {
 		});
 
 		it("should get field by key", async () => {
-			const indexedLoader = new SchemaLoader({ enableIndexing: true });
+			const indexedLoader = new SchemaLoader();
 			const _schema = await indexedLoader.loadSchema();
 
 			const field = indexedLoader.getField("name");
@@ -174,7 +174,7 @@ describe("SchemaLoader", () => {
 		});
 
 		it("should check if tag is deprecated", async () => {
-			const indexedLoader = new SchemaLoader({ enableIndexing: true });
+			const indexedLoader = new SchemaLoader();
 			await indexedLoader.loadSchema();
 
 			const deprecated = indexedLoader.getDeprecated();
@@ -184,8 +184,8 @@ describe("SchemaLoader", () => {
 
 			// Check structure of first deprecated item
 			const firstDeprecated = deprecated[0];
-			assert.ok(firstDeprecated.old);
-			assert.ok(firstDeprecated.replace);
+			assert.ok(firstDeprecated!.old);
+			assert.ok(firstDeprecated!.replace);
 		});
 	});
 
@@ -455,7 +455,7 @@ describe("SchemaLoader", () => {
 
 				// Check that at least one preset has the expected structure
 				const presetKey = Object.keys(schema.presets)[0];
-				const preset = schema.presets[presetKey];
+				const preset = schema.presets[presetKey!]!;
 
 				assert.ok(Array.isArray(preset.geometry), "Preset should have geometry array");
 				assert.ok(preset.geometry.length > 0, "Preset geometry should not be empty");
@@ -471,7 +471,7 @@ describe("SchemaLoader", () => {
 
 				// Check that at least one field has the expected structure
 				const fieldKey = Object.keys(schema.fields)[0];
-				const field = schema.fields[fieldKey];
+				const field = schema.fields[fieldKey!]!;
 
 				// Fields use either `key` or `keys` (e.g. "access" in v7 has only `keys`)
 				assert.ok(field.key || field.keys, "Field should have key or keys property");
