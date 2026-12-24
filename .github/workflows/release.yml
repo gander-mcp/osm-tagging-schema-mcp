@@ -26,7 +26,7 @@ jobs:
     permissions:
       contents: write # push the release branch
       pull-requests: write # open the PR
-      actions: write # start publish.yml
+      actions: write # start publish.yml and code.yml
     steps:
       # audit mode only (logs egress, doesn't block)
       - name: Harden Runner
@@ -81,3 +81,5 @@ jobs:
           After pushing a fix here, reject what is already staged and run Publish again."
 
           gh workflow run publish.yml --ref "$BRANCH"
+          # A PR opened with GITHUB_TOKEN runs no workflows, so start its checks here.
+          gh workflow run code.yml --ref "$BRANCH"
