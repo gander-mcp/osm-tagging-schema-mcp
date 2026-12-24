@@ -108,9 +108,9 @@ To publish an image again, run `Docker` on its tag
 (`gh workflow run docker.yml --ref vX.Y.Z`). To build that tag with the workflow
 from a branch, run
 `gh workflow run docker.yml --ref <branch> -f version=X.Y.Z`. Such an image is
-signed as that branch, so the `cosign verify` command in the usage docs, which
-accepts `main` and release tags only, rejects it. After the first
-push, make the package public in its GitHub settings.
+signed as that branch, so both verify commands in the usage docs, which accept
+`main` and release tags only, reject it. After the first push, make the package
+public in its GitHub settings.
 
 An approved npm version cannot be replaced. If the PR then cannot be merged
 unchanged, release the next patch.
