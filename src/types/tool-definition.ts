@@ -19,44 +19,44 @@ export type { ToolAnnotations, ToolCallback };
  * Input schema uses MCP-specific format: object with Zod validators.
  */
 export interface ToolConfig<
-	TInputSchema extends ZodRawShape = ZodRawShape,
-	TOutputSchema extends ZodRawShape = ZodRawShape,
+  TInputSchema extends ZodRawShape = ZodRawShape,
+  TOutputSchema extends ZodRawShape = ZodRawShape,
 > {
-	/** Tool identifier (e.g., "validate_tag") */
-	name?: string;
+  /** Tool identifier (e.g., "validate_tag") */
+  name?: string;
 
-	/** Tool display title (optional) */
-	title?: string;
+  /** Tool display title (optional) */
+  title?: string;
 
-	/** Human-readable tool description */
-	description?: string;
+  /** Human-readable tool description */
+  description?: string;
 
-	/**
-	 * Input validation schema using Zod v3
-	 *
-	 * MCP-specific format: object with Zod field validators
-	 * Example:
-	 * ```typescript
-	 * inputSchema: {
-	 *   tagKey: z.string().describe('OSM tag key to query'),
-	 *   limit: z.number().int().positive().optional().describe('Maximum results')
-	 * }
-	 * ```
-	 */
-	inputSchema?: TInputSchema;
+  /**
+   * Input validation schema using Zod v3
+   *
+   * MCP-specific format: object with Zod field validators
+   * Example:
+   * ```typescript
+   * inputSchema: {
+   *   tagKey: z.string().describe('OSM tag key to query'),
+   *   limit: z.number().int().positive().optional().describe('Maximum results')
+   * }
+   * ```
+   */
+  inputSchema?: TInputSchema;
 
-	/**
-	 * Output validation schema using Zod v3 (optional)
-	 *
-	 * Same format as inputSchema
-	 */
-	outputSchema?: TOutputSchema;
+  /**
+   * Output validation schema using Zod v3 (optional)
+   *
+   * Same format as inputSchema
+   */
+  outputSchema?: TOutputSchema;
 
-	/** Tool annotations for metadata and hints */
-	annotations?: ToolAnnotations;
+  /** Tool annotations for metadata and hints */
+  annotations?: ToolAnnotations;
 
-	/** Additional metadata (extensible) */
-	_meta?: Record<string, unknown>;
+  /** Additional metadata (extensible) */
+  _meta?: Record<string, unknown>;
 }
 
 /**
@@ -86,29 +86,31 @@ export interface ToolConfig<
  * };
  * ```
  */
-export interface OsmToolDefinition<TInputSchema extends ZodRawShape = ZodRawShape> {
-	/**
-	 * Tool identifier (e.g., "get_tag_info")
-	 *
-	 * Must be unique across all tools in the server.
-	 */
-	readonly name: string;
+export interface OsmToolDefinition<
+  TInputSchema extends ZodRawShape = ZodRawShape,
+> {
+  /**
+   * Tool identifier (e.g., "get_tag_info")
+   *
+   * Must be unique across all tools in the server.
+   */
+  readonly name: string;
 
-	/**
-	 * Configuration function returning tool metadata and schemas
-	 *
-	 * Must be a function (not static object) to allow dynamic generation.
-	 * Returns tool description, input/output schemas, and annotations.
-	 */
-	config: () => ToolConfig<TInputSchema>;
+  /**
+   * Configuration function returning tool metadata and schemas
+   *
+   * Must be a function (not static object) to allow dynamic generation.
+   * Returns tool description, input/output schemas, and annotations.
+   */
+  config: () => ToolConfig<TInputSchema>;
 
-	/**
-	 * Tool implementation handler
-	 *
-	 * Handler from MCP SDK that receives pre-validated arguments from Zod.
-	 * Always receives two parameters: (args, extra)
-	 * - args: Validated input arguments based on inputSchema
-	 * - extra: RequestHandlerExtra with signal, requestId, etc.
-	 */
-	handler: ToolCallback<TInputSchema>;
+  /**
+   * Tool implementation handler
+   *
+   * Handler from MCP SDK that receives pre-validated arguments from Zod.
+   * Always receives two parameters: (args, extra)
+   * - args: Validated input arguments based on inputSchema
+   * - extra: RequestHandlerExtra with signal, requestId, etc.
+   */
+  handler: ToolCallback<TInputSchema>;
 }

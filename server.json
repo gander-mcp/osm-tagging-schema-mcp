@@ -1,20 +1,20 @@
 {
-	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
-	"name": "io.github.gander-mcp/osm-tagging-schema-mcp",
-	"description": "MCP server for querying and validating OpenStreetMap tags",
-	"repository": {
-		"url": "https://github.com/gander-mcp/osm-tagging-schema-mcp",
-		"source": "github"
-	},
-	"version": "3.0.1",
-	"packages": [
-		{
-			"registryType": "npm",
-			"identifier": "@gander-mcp/osm-tagging-schema-mcp",
-			"version": "3.0.1",
-			"transport": {
-				"type": "stdio"
-			}
-		}
-	]
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.github.gander-mcp/osm-tagging-schema-mcp",
+  "description": "MCP server for querying and validating OpenStreetMap tags",
+  "repository": {
+    "url": "https://github.com/gander-mcp/osm-tagging-schema-mcp",
+    "source": "github"
+  },
+  "version": "3.0.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@gander-mcp/osm-tagging-schema-mcp",
+      "version": "3.0.1",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
 }
