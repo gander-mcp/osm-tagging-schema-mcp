@@ -13,9 +13,9 @@ export type TestServer = ReturnType<typeof createServer>;
 
 /** The SDK types tool results as a union; every tool here returns text content. */
 export type TestClient = Omit<Client, "callTool"> & {
-	callTool(
-		...args: Parameters<Client["callTool"]>
-	): Promise<{ content: { type: string; text: string }[]; isError?: boolean }>;
+  callTool(
+    ...args: Parameters<Client["callTool"]>
+  ): Promise<{ content: { type: string; text: string }[]; isError?: boolean }>;
 };
 
 /**
@@ -24,32 +24,33 @@ export type TestClient = Omit<Client, "callTool"> & {
  * @returns Object containing connected client and server instances
  */
 export async function setupClientServer(): Promise<{
-	client: TestClient;
-	server: TestServer;
+  client: TestClient;
+  server: TestServer;
 }> {
-	// Create server instance
-	const server = createServer();
+  // Create server instance
+  const server = createServer();
 
-	// Create linked in-memory transports for client-server communication
-	const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  // Create linked in-memory transports for client-server communication
+  const [clientTransport, serverTransport] =
+    InMemoryTransport.createLinkedPair();
 
-	// Connect server to its transport
-	await server.connect(serverTransport);
+  // Connect server to its transport
+  await server.connect(serverTransport);
 
-	// Create and connect client
-	const client = new ClientImpl(
-		{
-			name: "test-client",
-			version: "1.0.0",
-		},
-		{
-			capabilities: {},
-		},
-	);
+  // Create and connect client
+  const client = new ClientImpl(
+    {
+      name: "test-client",
+      version: "1.0.0",
+    },
+    {
+      capabilities: {},
+    },
+  );
 
-	await client.connect(clientTransport);
+  await client.connect(clientTransport);
 
-	return { client: client as unknown as TestClient, server };
+  return { client: client as unknown as TestClient, server };
 }
 
 /**
@@ -58,7 +59,10 @@ export async function setupClientServer(): Promise<{
  * @param client - Client instance to close
  * @param server - Server instance to close
  */
-export async function teardownClientServer(client: TestClient, server: TestServer): Promise<void> {
-	await client.close();
-	await server.close();
+export async function teardownClientServer(
+  client: TestClient,
+  server: TestServer,
+): Promise<void> {
+  await client.close();
+  await server.close();
 }

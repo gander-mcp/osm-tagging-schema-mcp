@@ -20,14 +20,14 @@ import ValidateTagCollection from "./validate-tag-collection.ts";
  */
 // biome-ignore lint/suspicious/noExplicitAny: Heterogeneous array of tools with different input schemas
 export const tools: OsmToolDefinition<any>[] = [
-	CompareTags,
-	FlatToJson,
-	GetPresetDetails,
-	GetTagValues,
-	JsonToFlat,
-	SearchPresets,
-	SearchTags,
-	SuggestImprovements,
-	ValidateTag,
-	ValidateTagCollection,
+  CompareTags,
+  FlatToJson,
+  GetPresetDetails,
+  GetTagValues,
+  JsonToFlat,
+  SearchPresets,
+  SearchTags,
+  SuggestImprovements,
+  ValidateTag,
+  ValidateTagCollection,
 ];
