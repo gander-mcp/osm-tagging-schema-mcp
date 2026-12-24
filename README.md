@@ -1,9 +1,9 @@
 # OpenStreetMap Tagging Schema MCP Server
 
 <!-- CI/CD Status -->
-[![Test](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/test.yml?branch=master&label=tests&logo=github-actions)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/publish-npm.yml?branch=master&label=release&logo=github-actions)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/publish-npm.yml)
-[![Docker](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/publish-docker.yml?branch=master&label=docker&logo=docker)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/publish-docker.yml)
+[![Code](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/code.yml?label=tests&logo=github-actions)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/code.yml)
+[![Publish](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/publish.yml?label=publish&logo=npm)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/publish.yml)
+[![Docker](https://img.shields.io/github/actions/workflow/status/gander-mcp/osm-tagging-schema-mcp/docker.yml?label=docker&logo=docker)](https://github.com/gander-mcp/osm-tagging-schema-mcp/actions/workflows/docker.yml)
 
 <!-- Package Information -->
 [![npm downloads](https://img.shields.io/npm/dm/@gander-mcp/osm-tagging-schema-mcp?logo=npm)](https://www.npmjs.com/package/@gander-mcp/osm-tagging-schema-mcp)
@@ -141,7 +141,7 @@ Also:
 - CORS headers are no longer sent.
 - Tag input with more than 1000 tags, or with a key or value over 255 characters, is rejected.
 - HTTP: request bodies above 1 MiB get 413, JSON-RPC batches get 400.
-- Maintainers: the Docker publish workflow builds release images only, from the tagged source. The `pr` and `edge` builds and the `build_type` and `pr_number` inputs are removed, and the `edge` image is no longer updated.
+- Maintainers: releases start with the `Release` workflow and finish when its pull request is merged with a merge commit; `Preview` builds a pre-release. Images are built from the source, so there is no `dist.tar.gz` and no `edge` tag.
 
 ## License
 

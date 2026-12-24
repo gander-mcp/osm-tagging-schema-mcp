@@ -1,0 +1,73 @@
+name: Release
+# Manual run: Actions tab, or `gh workflow run release.yml -f bump=patch`.
+
+# Opens the release PR and stages its packages. Merging the PR is what releases:
+# see tag-release.yml.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Semver bump level
+        type: choice
+        required: true
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: read
+
+jobs:
+  release-pr:
+    name: Open release PR
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write # push the release branch
+      pull-requests: write # open the PR
+      actions: write # start publish.yml
+    steps:
+      # audit mode only (logs egress, doesn't block)
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          disable-sudo: "true"
+          egress-policy: audit
+      # Pushes the release branch, so the checkout keeps its credentials.
+      # git-cliff needs full history and tags.
+      - name: Checkout # zizmor: ignore[artipacked]
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.1"
+          package-manager-cache: false
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      - name: Create release branch and PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          TAG=$(npm version "$BUMP" --no-git-tag-version)
+          VERSION=${TAG#v}
+          BRANCH="release/$VERSION"
+          npx git-cliff --unreleased --tag "$TAG" --prepend CHANGELOG.md
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git commit -am "chore(release): $TAG"
+          git push -u origin "$BRANCH"
+
+          gh pr create --base "$GITHUB_REF_NAME" --head "$BRANCH" --title "chore(release): $TAG" --body \
+          "When the Publish run on this branch is green, approve both staged packages:
+          \`npm stage list\`, \`npm stage approve <stage-id>\`. Then merge with a **merge commit**,
+          which also publishes the Docker image.
+
+          After pushing a fix here, reject what is already staged and run Publish again."
+
+          gh workflow run publish.yml --ref "$BRANCH"

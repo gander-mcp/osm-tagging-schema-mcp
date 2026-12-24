@@ -1,0 +1,97 @@
+name: Tag Release
+# Manual run: Actions tab, or `gh workflow run tag-release.yml`.
+
+# After a release PR is merged: tag the staged commit and create the GitHub
+# Release, then publish the Docker image. Does nothing while package.json's version is already tagged.
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - package.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  tag-release:
+    name: Tag and GitHub Release
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write # create the tag and the release
+      actions: read # download the staged packages
+    outputs:
+      new: ${{ steps.version.outputs.new }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          disable-sudo: "true"
+          egress-policy: "audit"
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check whether this version is already tagged
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "v$VERSION already released."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Setup Node
+        if: steps.version.outputs.new
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.15.1"
+          package-manager-cache: false
+      - name: Install dependencies
+        if: steps.version.outputs.new
+        run: npm ci --ignore-scripts
+      - name: Create GitHub Release
+        if: steps.version.outputs.new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # HEAD^2 is the merged branch head: it must be exactly what was staged
+          MERGED=$(git rev-parse -q --verify 'HEAD^2') || true
+          # Only a manually started run of that commit counts, not one a pull request can trigger
+          read -r RUN_ID SHA < <(gh run list --workflow publish.yml --branch "release/$VERSION" \
+            --event workflow_dispatch --commit "$MERGED" \
+            --status success --limit 1 --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"') || true
+          if [ -z "$SHA" ] || [ "$SHA" != "$MERGED" ]; then
+            echo "::error::release/$VERSION was not merged with a merge commit, or has no successful Publish run for its last commit."
+            exit 1
+          fi
+          gh run download "$RUN_ID" --name npm-packages --dir "$RUNNER_TEMP/packages"
+          git checkout -q "$SHA"
+          npx git-cliff --unreleased --tag "v$VERSION" --strip header -o "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" --target "$SHA" --title "Release $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            "$RUNNER_TEMP"/packages/osm-tagging-schema-mcp-*.tgz "$RUNNER_TEMP"/packages/sbom.json
+
+  # Called from here: a tag made with GITHUB_TOKEN starts no workflow.
+  docker:
+    name: Docker image
+    needs: tag-release
+    if: needs.tag-release.outputs.new
+    uses: ./.github/workflows/docker.yml # zizmor: ignore[self-repository]
+    with:
+      version: ${{ needs.tag-release.outputs.version }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+      security-events: write
