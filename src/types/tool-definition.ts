@@ -5,12 +5,21 @@
  * the new registerTool() pattern with McpServer.
  */
 
-import type { ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
-import type { ZodRawShape } from "zod";
+import type {
+  CallToolResult,
+  ServerContext,
+  ToolAnnotations,
+} from "@modelcontextprotocol/server";
+import type { ZodRawShape, z } from "zod";
 
 // Re-export types from MCP SDK for convenience
-export type { ToolAnnotations, ToolCallback };
+export type { ToolAnnotations };
+
+/** Tool handler for a raw Zod shape, as `registerTool` accepts it */
+export type ToolCallback<T extends ZodRawShape> = (
+  args: z.output<z.ZodObject<T>>,
+  ctx: ServerContext,
+) => CallToolResult | Promise<CallToolResult>;
 
 /**
  * Tool configuration returned by config() function
@@ -18,10 +27,7 @@ export type { ToolAnnotations, ToolCallback };
  * Defines tool metadata, input/output schemas, and annotations.
  * Input schema uses MCP-specific format: object with Zod validators.
  */
-export interface ToolConfig<
-  TInputSchema extends ZodRawShape = ZodRawShape,
-  TOutputSchema extends ZodRawShape = ZodRawShape,
-> {
+export interface ToolConfig<TInputSchema extends ZodRawShape = ZodRawShape> {
   /** Tool identifier (e.g., "validate_tag") */
   name?: string;
 
@@ -44,13 +50,6 @@ export interface ToolConfig<
    * ```
    */
   inputSchema?: TInputSchema;
-
-  /**
-   * Output validation schema using Zod v3 (optional)
-   *
-   * Same format as inputSchema
-   */
-  outputSchema?: TOutputSchema;
 
   /** Tool annotations for metadata and hints */
   annotations?: ToolAnnotations;
