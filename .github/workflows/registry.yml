@@ -1,0 +1,123 @@
+name: MCP Registry
+# Manual run: Actions tab (pick a release tag), or
+# `gh workflow run registry.yml --ref vX.Y.Z`. From a branch, add
+# `-f version=X.Y.Z` to publish that tag with the branch's copy of this workflow.
+
+# Publishes server.json of one release to registry.modelcontextprotocol.io.
+# tag-release.yml calls it. Previews are not published.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Release version, X.Y.Z
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version, X.Y.Z. Empty when run from a release tag.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+# A literal name: in a called workflow, github.workflow is the caller's.
+concurrency:
+  group: mcp-registry-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish server.json
+    if: github.repository == 'gander-mcp/osm-tagging-schema-mcp'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      id-token: write # log in to the registry with OIDC
+    env:
+      # renovate: datasource=github-releases depName=modelcontextprotocol/registry
+      PUBLISHER_VERSION: v1.8.41
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          disable-sudo: "true"
+          egress-policy: block
+          allowed-endpoints: >
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+            api.github.com:443
+            fulcio.sigstore.dev:443
+            github.com:443
+            registry.modelcontextprotocol.io:443
+            registry.npmjs.org:443
+            rekor.sigstore.dev:443
+            release-assets.githubusercontent.com:443
+            tuf-repo-cdn.sigstore.dev:443
+
+      - name: Resolve the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION="$INPUT_VERSION"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            VERSION="${REF_NAME#v}"
+          else
+            echo "::error::Run from a release tag (vX.Y.Z) or set the version input, not $REF_NAME."
+            exit 1
+          fi
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Not a release version: $VERSION"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/v${{ steps.version.outputs.version }}
+          persist-credentials: false
+
+      - name: Check the manifest and the npm package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if ! jq -e --arg v "$VERSION" '.version == $v and all(.packages[]; .version == $v)' server.json >/dev/null; then
+            echo "::error::server.json in v$VERSION does not carry version $VERSION."
+            exit 1
+          fi
+          PACKAGE=$(jq -r '.packages[0].identifier' server.json)
+          STATUS=$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$PACKAGE/$VERSION") || true
+          if [ "$STATUS" = "404" ]; then
+            echo "::error::npm has no $PACKAGE@$VERSION. Approve the staged package (npm stage approve), then run this workflow again."
+            exit 1
+          elif [ "$STATUS" != "200" ]; then
+            echo "::error::Could not check $PACKAGE@$VERSION on npm (HTTP $STATUS). Run this workflow again."
+            exit 1
+          fi
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Download and verify mcp-publisher
+        run: |
+          ARCHIVE=mcp-publisher_linux_amd64.tar.gz
+          URL="https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER_VERSION/$ARCHIVE"
+          cd "$RUNNER_TEMP"
+          curl -fsSL -O "$URL" -O "$URL.sigstore.json"
+          cosign verify-blob \
+            --bundle "$ARCHIVE.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/$PUBLISHER_VERSION" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "$ARCHIVE"
+          tar -xzf "$ARCHIVE" mcp-publisher
+
+      - name: Publish
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish
