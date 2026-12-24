@@ -277,6 +277,19 @@ async function startHttpServer(config: TransportConfig): Promise<void> {
 		);
 		sweep.unref();
 
+		// Makes room at the session limit, so abandoned sessions cannot lock out new clients
+		const idleSessions = () => [...sessions].filter(([, session]) => session.openResponses === 0);
+		const evictIdleSession = (): boolean => {
+			const [oldest] = idleSessions().sort(([, a], [, b]) => a.lastSeen - b.lastSeen);
+			if (!oldest) return false;
+			const [id, session] = oldest;
+			// Delete before the asynchronous close, so nothing picks the same session again
+			sessions.delete(id);
+			logger.info(`Session evicted: ${id.slice(0, 8)}`, "HttpServer");
+			void session.transport.close();
+			return true;
+		};
+
 		const httpServer = http.createServer(async (req, res) => {
 			try {
 				// Set CORS headers for all requests
@@ -368,6 +381,11 @@ async function startHttpServer(config: TransportConfig): Promise<void> {
 						sendError(res, 400, -32700, "Parse error: Invalid JSON");
 						return;
 					}
+					// A batch would multiply the work of one request
+					if (Array.isArray(body)) {
+						sendError(res, 400, -32600, "Invalid Request: batches are not supported");
+						return;
+					}
 				}
 
 				// Wrap response with keep-alive functionality for SSE streams
@@ -387,7 +405,7 @@ async function startHttpServer(config: TransportConfig): Promise<void> {
 					return;
 				}
 
-				let reserved = [body].flat().some((message) => isInitializeRequest(message));
+				let reserved = isInitializeRequest(body);
 				// The spec's signal for the client to start a new session
 				if (sessionId && !reserved) {
 					sendError(res, 404, -32001, "Session not found");
@@ -395,7 +413,8 @@ async function startHttpServer(config: TransportConfig): Promise<void> {
 				}
 
 				if (reserved) {
-					if (sessions.size + pendingSessions >= config.maxSessions) {
+					// Every pending initialization needs a free slot or an idle session of its own
+					if (sessions.size + pendingSessions - idleSessions().length >= config.maxSessions) {
 						sendError(res, 503, -32000, "Too many sessions, try again later");
 						return;
 					}
@@ -418,6 +437,8 @@ async function startHttpServer(config: TransportConfig): Promise<void> {
 						sessionIdGenerator: () => randomUUID(),
 						onsessioninitialized: (newSessionId: string) => {
 							logger.info(`Session initialized: ${newSessionId.slice(0, 8)}`, "HttpServer");
+							// Only now: a request the SDK rejects must not cost anyone their session
+							while (sessions.size >= config.maxSessions && evictIdleSession());
 							const created = { transport, lastSeen: Date.now(), openResponses: 0 };
 							sessions.set(newSessionId, created);
 							release();
