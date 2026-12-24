@@ -4,7 +4,7 @@ name: Scorecard
 # OpenSSF Scorecard. With publish_results it accepts no `run:` steps here.
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   schedule:
     - cron: "43 4 * * 1"
   workflow_dispatch:

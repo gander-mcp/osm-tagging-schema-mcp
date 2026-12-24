@@ -21,7 +21,7 @@
 
 <!-- Project Information -->
 [![License: GPL-3.0](https://img.shields.io/github/license/gander-mcp/osm-tagging-schema-mcp?logo=gnu)](https://www.gnu.org/licenses/gpl-3.0)
-[![Last Commit](https://img.shields.io/github/last-commit/gander-mcp/osm-tagging-schema-mcp/master?logo=github)](https://github.com/gander-mcp/osm-tagging-schema-mcp/commits/master)
+[![Last Commit](https://img.shields.io/github/last-commit/gander-mcp/osm-tagging-schema-mcp/main?logo=github)](https://github.com/gander-mcp/osm-tagging-schema-mcp/commits/master)
 [![GitHub Issues](https://img.shields.io/github/issues/gander-mcp/osm-tagging-schema-mcp?logo=github)](https://github.com/gander-mcp/osm-tagging-schema-mcp/issues)
 [![GitHub PRs](https://img.shields.io/github/issues-pr/gander-mcp/osm-tagging-schema-mcp?logo=github)](https://github.com/gander-mcp/osm-tagging-schema-mcp/pulls)
 
