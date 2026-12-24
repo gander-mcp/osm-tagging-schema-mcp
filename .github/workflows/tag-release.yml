@@ -2,7 +2,7 @@ name: Tag Release
 # Manual run: Actions tab, or `gh workflow run tag-release.yml`.
 
 # After a release PR is merged: tag the staged commit and create the GitHub
-# Release, then publish the Docker image. Does nothing while package.json's version is already tagged.
+# Release, then publish the Docker image and the MCP Registry entry. Does nothing while package.json's version is already tagged.
 on:
   push:
     branches: [main]
@@ -95,3 +95,14 @@ jobs:
       id-token: write
       attestations: write
       security-events: write
+
+  registry:
+    name: MCP Registry
+    needs: tag-release
+    if: needs.tag-release.outputs.new
+    uses: ./.github/workflows/registry.yml # zizmor: ignore[self-repository]
+    with:
+      version: ${{ needs.tag-release.outputs.version }}
+    permissions:
+      contents: read
+      id-token: write

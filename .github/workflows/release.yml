@@ -55,6 +55,8 @@ jobs:
           TAG=$(npm version "$BUMP" --no-git-tag-version)
           VERSION=${TAG#v}
           BRANCH="release/$VERSION"
+          jq --arg v "$VERSION" '.version = $v | .packages[].version = $v' server.json > "$RUNNER_TEMP/server.json"
+          cp "$RUNNER_TEMP/server.json" server.json
           npx git-cliff --unreleased --tag "$TAG" --prepend CHANGELOG.md
 
           git config user.name "github-actions[bot]"
@@ -66,7 +68,7 @@ jobs:
           gh pr create --base "$GITHUB_REF_NAME" --head "$BRANCH" --title "chore(release): $TAG" --body \
           "When the Publish run on this branch is green, approve both staged packages:
           \`npm stage list\`, \`npm stage approve <stage-id>\`. Then merge with a **merge commit**,
-          which also publishes the Docker image.
+          which also publishes the Docker image and the MCP Registry entry.
 
           After pushing a fix here, reject what is already staged and run Publish again."
 
