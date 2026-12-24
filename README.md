@@ -112,6 +112,16 @@ Endpoints: `GET /health` (liveness), `GET /ready` (schema loaded), `GET /version
 
 The HTTP transport has no authentication. At `MAX_SESSIONS`, a new client replaces the least recently used session that has no open request or stream; it gets 503 only when all sessions have one. The replaced client gets 404 and has to initialize again. JSON-RPC batches get 400. Request bodies above 1 MiB get 413. MCP requests with an `Origin` header get 403 unless the origin is listed in `CORS_ORIGINS` (or the list contains `*`). This includes a browser app served from the same host behind a reverse proxy, so list its origin too. Requests without `Origin` (non-browser clients) are accepted.
 
+## Migrating to 4.0.0
+
+Breaking changes since 3.13.0:
+
+- Tag input with more than 1000 tags, or with a key or value over 255 characters, is rejected.
+- HTTP: request bodies above 1 MiB get 413.
+- HTTP: MCP requests with an `Origin` not listed in `CORS_ORIGINS` get 403.
+- HTTP: JSON-RPC batches get 400.
+- Maintainers: the Docker publish workflow builds release images only. The `pr` and `edge` builds and the `build_type` and `pr_number` inputs are removed, and the `edge` image is no longer updated.
+
 ## License
 
 GNU General Public License v3.0 - See [LICENSE](./LICENSE) file for details.
