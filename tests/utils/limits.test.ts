@@ -498,4 +498,31 @@ describe("guardResponses", () => {
     expect(socket.destroyed).toBe(true);
     open.emit("close");
   });
+
+  it("guards a request with an unknown Expect, which gets a 417", (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const server = new EventEmitter();
+    guardResponses(server, 60_000);
+    let destroyed = false;
+    const socket = {
+      destroy: () => {
+        destroyed = true;
+      },
+    };
+    let status = 0;
+    const res = Object.assign(new EventEmitter(), {
+      writeHead: (code: number) => {
+        status = code;
+        return { end: () => {} };
+      },
+    });
+    server.emit(
+      "checkExpectation",
+      Object.assign(new EventEmitter(), { socket }),
+      res,
+    );
+    expect(status).toBe(417);
+    t.mock.timers.tick(60_000);
+    expect(destroyed).toBe(true);
+  });
 });

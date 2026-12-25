@@ -259,6 +259,24 @@ describe("connection and request limits", () => {
     assert.ok((received.match(/HTTP\/1\.1 200/g) ?? []).length < 2);
   });
 
+  it("guards the requests Node would answer itself", async () => {
+    const server = await start();
+    child = server.child;
+    const noHost = open(server.port);
+    sockets.push(noHost);
+    noHost.write("GET /health HTTP/1.1\r\n\r\n");
+    const [chunk] = await once(noHost, "data", {
+      signal: AbortSignal.timeout(5000),
+    });
+    assert.match(String(chunk), /^HTTP\/1\.1 403/);
+
+    const expecting = "GET / HTTP/1.1\r\nHost: localhost\r\nExpect: x\r\n\r\n";
+    const pipelined = open(server.port);
+    sockets.push(pipelined);
+    pipelined.write(expecting + expecting);
+    await once(pipelined, "close", { signal: AbortSignal.timeout(3000) });
+  });
+
   it("closes a half-sent request after 30 s", async () => {
     const server = await start();
     child = server.child;

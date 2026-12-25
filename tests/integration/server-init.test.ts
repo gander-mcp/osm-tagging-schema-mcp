@@ -79,6 +79,34 @@ describe("MCP Server Initialization", () => {
       );
     }
   });
+
+  const tagSet = (size: number, value: unknown) =>
+    Object.fromEntries(
+      Array.from({ length: size }, (_, i) => [`k${i}`, value]),
+    );
+
+  it("should refuse arguments with too many elements", async () => {
+    const result = await client.callTool({
+      name: "validate_tag_collection",
+      arguments: { tags: tagSet(5000, 1) },
+    });
+
+    assert.strictEqual(result.isError, true);
+    assert.match(result.content[0]?.text ?? "", /maximum of 5000 elements/);
+  });
+
+  it("should accept the largest valid call", async () => {
+    const result = await client.callTool({
+      name: "compare_tags",
+      arguments: {
+        oldTags: tagSet(1000, "a"),
+        newTags: tagSet(1000, "b"),
+        options: { diffFormat: "split", showUnchanged: true },
+      },
+    });
+
+    assert.ok(!result.isError, result.content[0]?.text);
+  });
 });
 
 describe("Translation Data Integrity", () => {

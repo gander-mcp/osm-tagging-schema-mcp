@@ -84,32 +84,35 @@ export function capConnections(server: EventEmitter, trustProxy: number): void {
  */
 export function guardResponses(server: EventEmitter, deadlineMs: number): void {
   const busy = new WeakSet<Socket>();
+  const guard = (req: IncomingMessage, res: ServerResponse): boolean => {
+    const { socket } = req;
+    if (busy.has(socket)) {
+      socket.destroy();
+      return false;
+    }
+    busy.add(socket);
+    // The socket, not the response: a queued response has none yet.
+    const arm = () => setTimeout(() => socket.destroy(), deadlineMs);
+    let deadline = arm();
+    // Again once the request is in: a slow upload must not eat into the response time.
+    const rearm = () => {
+      clearTimeout(deadline);
+      deadline = arm();
+    };
+    req.once("end", rearm);
+    res.once("close", () => {
+      req.off("end", rearm);
+      clearTimeout(deadline);
+      busy.delete(socket);
+    });
+    return true;
+  };
   // Before the app's listener, which may answer at once.
-  server.prependListener(
-    "request",
-    (req: IncomingMessage, res: ServerResponse) => {
-      const { socket } = req;
-      if (busy.has(socket)) {
-        socket.destroy();
-        return;
-      }
-      busy.add(socket);
-      // The socket, not the response: a queued response has none yet.
-      const arm = () => setTimeout(() => socket.destroy(), deadlineMs);
-      let deadline = arm();
-      // Again once the request is in: a slow upload must not eat into the response time.
-      const rearm = () => {
-        clearTimeout(deadline);
-        deadline = arm();
-      };
-      req.once("end", rearm);
-      res.once("close", () => {
-        req.off("end", rearm);
-        clearTimeout(deadline);
-        busy.delete(socket);
-      });
-    },
-  );
+  server.prependListener("request", guard);
+  // Node answers an unknown Expect itself, without a "request" event; send the same 417.
+  server.on("checkExpectation", (req, res) => {
+    if (guard(req, res)) res.writeHead(417).end();
+  });
 }
 
 /** A call refused by a limit; the message is meant for the caller. */
