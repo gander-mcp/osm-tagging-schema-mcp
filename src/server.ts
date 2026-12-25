@@ -12,6 +12,10 @@ import { version } from "./version.ts";
 // Above the largest result within the tag limits seen so far (1.86 million characters).
 export const MAX_RESULT_CHARS = 2_000_000;
 
+// Above the largest valid call: compare_tags with two sets of 1000 tags (2005 elements).
+// The SDK checks it before the schema, which runs ahead of the limiter and visits every entry.
+const MAX_TOOL_INPUT_ELEMENTS = 5_000;
+
 const toolError = (text: string): CallToolResult => ({
   content: [{ type: "text", text }],
   isError: true,
@@ -38,7 +42,10 @@ export function createServer(limiter?: Limiter, queueTimeoutMs = 0): McpServer {
       websiteUrl: "https://github.com/gander-mcp/osm-tagging-schema-mcp",
       title: "OpenStreetMap Tagging Schema",
     },
-    { capabilities: { tools: {}, prompts: {}, resources: {} } },
+    {
+      capabilities: { tools: {}, prompts: {}, resources: {} },
+      maxToolInputElements: MAX_TOOL_INPUT_ELEMENTS,
+    },
   );
 
   for (const tool of tools) {
