@@ -128,6 +128,8 @@ async function main() {
         requestTimeout: REQUEST_TIMEOUT_MS,
         // The default 30 s check would let a stalled request live twice as long.
         connectionsCheckingInterval: 1_000,
+        // Node's own 400 would skip the response guard; the Host check refuses these.
+        requireHostHeader: false,
       },
     },
     () => {
