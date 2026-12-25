@@ -355,6 +355,12 @@ the server and gives the client 10 seconds to send it, so a stalled upload holds
 no server connection. This example does not limit requests per client, concurrent
 ones included.
 
+The stack turns IPv6 on for its network, which needs Docker Engine 27 or newer.
+Without it, Docker can hand Caddy one bridge address for every IPv6 client, and
+they all share one client's limits. For a stack that already runs, run
+`docker compose down` before `up`. On a host with IPv6 disabled, remove the
+`networks` block.
+
 ```yaml
 services:
   osm-tagging-schema-mcp:
@@ -381,6 +387,10 @@ services:
         target: /etc/caddy/Caddyfile
     volumes:
       - caddy-data:/data
+
+networks:
+  default:
+    enable_ipv6: true
 
 configs:
   caddyfile:
