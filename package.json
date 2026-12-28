@@ -58,7 +58,7 @@
     "CHANGELOG.md"
   ],
   "dependencies": {
-    "@hono/node-server": "2.1.13",
+    "@hono/node-server": "2.2.0",
     "@modelcontextprotocol/hono": "2.0.2",
     "@modelcontextprotocol/server": "2.6.0",
     "@openstreetmap/id-tagging-schema": "7.4.0",
