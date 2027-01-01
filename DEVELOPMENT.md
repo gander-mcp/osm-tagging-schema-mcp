@@ -41,7 +41,8 @@ The `Scorecard` workflow runs OpenSSF Scorecard weekly, on push to `main` and on
 demand. Findings go to code scanning and the score is public.
 
 The `Informational` workflow runs daily and on demand. It audits the root package
-and `docs/` at `moderate` and blocks nothing. GitHub disables the schedule after
+and `docs/` at `moderate`, scans the published `latest` image with Trivy and Grype for
+high and critical findings, and blocks nothing. GitHub disables the schedule after
 60 days without repository activity.
 
 The documentation site is an Astro Starlight project in `docs/`, with pages in
