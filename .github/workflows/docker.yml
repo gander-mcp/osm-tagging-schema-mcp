@@ -37,9 +37,10 @@ jobs:
       packages: write # push to ghcr.io
       id-token: write # sign the provenance attestation and the image
       attestations: write # build provenance attestation
-      security-events: write # upload the Trivy and Grype reports
     env:
       IMAGE: ghcr.io/${{ github.repository }}
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
     steps:
       - name: Harden Runner
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
@@ -52,17 +53,12 @@ jobs:
             auth.docker.io:443
             cdn.alpinelinux.org:443
             docker-images-prod.s3.dualstack.us-east-1.amazonaws.com:443
-            check.trivy.dev:443
             fulcio.sigstore.dev:443
-            get.anchore.io:443
-            get.trivy.dev:443
             ghcr.io:443
             github.com:443
-            grype.anchore.io:443
             mirror.gcr.io:443
             pkg-containers.githubusercontent.com:443
             production.cloudfront.docker.com:443
-            raw.githubusercontent.com:443
             registry-1.docker.io:443
             registry.npmjs.org:443
             rekor.sigstore.dev:443
@@ -167,11 +163,44 @@ jobs:
           DIGEST: ${{ steps.build.outputs.digest }}
         run: cosign sign --yes "$IMAGE@$DIGEST"
 
+  # Apart from the publishing job: the scanners download code and databases while
+  # they run, and must not be able to push or sign an image.
+  scan:
+    name: Scan for vulnerabilities
+    needs: image
+    # Also after a failed signature: the image is already public.
+    if: ${{ !cancelled() && needs.image.outputs.digest != '' }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      security-events: write # upload the Trivy and Grype reports
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            *.actions.githubusercontent.com:443
+            *.blob.core.windows.net:443
+            api.github.com:443
+            check.trivy.dev:443
+            get.anchore.io:443
+            get.trivy.dev:443
+            ghcr.io:443
+            github.com:443
+            grype.anchore.io:443
+            mirror.gcr.io:443
+            pkg-containers.githubusercontent.com:443
+            raw.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+
       # Reports only: findings do not fail the release.
       - name: Scan for vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          image-ref: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          image-ref: ${{ env.IMAGE }}@${{ needs.image.outputs.digest }}
           format: sarif
           output: trivy.sarif
           severity: CRITICAL,HIGH
@@ -188,10 +217,10 @@ jobs:
       - name: Scan with Grype
         id: grype
         # A Trivy failure must not skip this scan.
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() }}
         uses: anchore/scan-action@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
         with:
-          image: ${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          image: ${{ env.IMAGE }}@${{ needs.image.outputs.digest }}
           fail-build: "false"
           severity-cutoff: high
 
