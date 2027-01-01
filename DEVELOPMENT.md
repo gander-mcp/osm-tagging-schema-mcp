@@ -91,7 +91,8 @@ The `actionlint` job of `workflow.yml` can hang under `act` while it installs
 4. Then merge the PR with a **merge commit**. `Tag Release` tags `vX.Y.Z`,
    creates the GitHub Release with a tarball and `sbom.json`, and calls `Docker`,
    which pushes `ghcr.io/gander-mcp/osm-tagging-schema-mcp:X.Y.Z` with a provenance
-   attestation and a keyless `cosign` signature. A Trivy report goes to code scanning and does not block.
+   attestation and a keyless `cosign` signature. Trivy and Grype
+   reports go to code scanning and do not block. High or critical Grype findings add a warning to the run.
    `Tag Release` also calls `Registry`, which lists the version in the
    [MCP Registry](https://registry.modelcontextprotocol.io) as
    `io.github.gander-mcp/osm-tagging-schema-mcp`. It logs in with GitHub OIDC and needs
