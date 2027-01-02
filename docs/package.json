@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.4",
-    "astro": "7.5.4"
+    "astro": "7.5.5"
   },
   "overrides": {
     "css-what": "^8.1.0",
